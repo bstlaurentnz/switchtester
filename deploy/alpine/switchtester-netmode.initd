@@ -1,0 +1,23 @@
+#!/sbin/openrc-run
+# Installed to /etc/init.d/switchtester-netmode by deploy/alpine/setup.sh.
+
+name="switchtester-netmode"
+description="Bring up wlan0 as WiFi client or SwitchTester AP (flag file on FAT boot partition)"
+
+depend() {
+    need localmount
+    after bootmisc hwdrivers modules
+    before switchtester-web
+}
+
+start() {
+    ebegin "Applying switchtester network mode"
+    /usr/local/sbin/switchtester-mode apply
+    eend $?
+}
+
+stop() {
+    ebegin "Stopping switchtester network mode"
+    /usr/local/sbin/switchtester-mode down
+    eend $?
+}

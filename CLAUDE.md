@@ -16,6 +16,15 @@ Supported platforms:
 
 Supported games: Mata Hari (1978), Atlantis (1989). Adding a game requires only a JSON file.
 
+Supported hosts:
+- **Raspberry Pi 5 / Raspberry Pi OS** -- lgpio on gpiochip4; deployed with `deploy/setup.sh` (systemd, NetworkManager)
+- **Raspberry Pi Zero 2 W / Alpine Linux aarch64 (sys mode)** -- RPi.GPIO via /dev/gpiomem; deployed with
+  `deploy/alpine/setup.sh` (OpenRC, wpa_supplicant/hostapd/dnsmasq). See [deploy/alpine/README.md](deploy/alpine/README.md).
+
+Same 40-pin header and BCM numbering on both hosts, so platform JSONs need no remap. On the Zero 2 W the
+UART (BCM 14/15) and SPI0 (BCM 7/8/10) must be disabled because they overlap matrix pins
+(`deploy/alpine/usercfg.txt`).
+
 
 ## Development Commands
 
@@ -101,7 +110,15 @@ and `num_rows` are inferred from the max col/row values in the switches list, so
 matrix (Bally 6803) works without any code changes.
 
 
-## Deployment (Captive Portal)
+## Deployment -- Pi Zero 2 W / Alpine
+
+`deploy/alpine/setup.sh` (POSIX sh, run as root). `switchtester-netmode` (OpenRC) owns wlan0:
+an empty `switchtester-ap` file on the FAT boot partition selects AP + captive portal, otherwise
+the Pi joins home WiFi as a client for development over SSH. `switchtester-mode ap|client|status`
+switches without pulling the card. Full procedure in [deploy/alpine/README.md](deploy/alpine/README.md).
+
+
+## Deployment (Captive Portal) -- Pi 5 / Raspberry Pi OS
 
 `deploy/setup.sh` configures the Pi as a self-contained WiFi access point so a phone or
 tablet can use the web UI without a router. Run it once on the Pi:
@@ -201,6 +218,8 @@ See [wiring-bally-6803.md](wiring-bally-6803.md) for full board layout and
 - Physical button on Pi to cycle test modes
 - Status LED
 - JSON definitions for additional games
+- Alpine diskless mode on the Zero 2 W (power-cut resilience) --
+  [issue #2](https://github.com/bstlaurentnz/switchtester/issues/2)
 
 
 ## Coding Preferences

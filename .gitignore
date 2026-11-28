@@ -13,3 +13,9 @@ __pycache__/
 
 # Claude Code internal files
 .claude/
+
+# ignore supporting files
+*.tar.gz
+
+# WiFi credentials (copy wpa_supplicant.conf.example)
+wpa_supplicant.conf

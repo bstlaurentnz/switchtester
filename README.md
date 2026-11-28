@@ -42,13 +42,23 @@ uv sync
 
 `RPi.GPIO` is Linux/ARM only and will not install on other platforms.
 
+Supported hosts:
+
+| Host | OS | Deploy |
+|------|----|--------|
+| Raspberry Pi 5 | Raspberry Pi OS | `bash deploy/setup.sh` (below) |
+| Raspberry Pi Zero 2 W | Alpine Linux aarch64, sys mode | [deploy/alpine/README.md](deploy/alpine/README.md) |
+
+No pin remap is needed between them: the header and BCM numbering are identical. On the
+Zero 2 W, the UART and SPI are turned off because they share pins with the switch matrix.
+
 
 ## Web UI (recommended)
 
 The web interface runs on the Pi and lets you use a phone or tablet to view the switch
 matrix while you are physically under the playfield -- no laptop needed.
 
-### Captive portal deployment
+### Captive portal deployment (Pi 5 / Raspberry Pi OS)
 
 Run the setup script once. It installs and configures everything:
 

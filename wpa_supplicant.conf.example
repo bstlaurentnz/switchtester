@@ -1,0 +1,15 @@
+# Copy to wpa_supplicant.conf (gitignored), fill in your network, then copy it
+# to the root of the SD card's FAT boot partition alongside headless.apkovl.tar.gz.
+#
+# Save with LF line endings (VS Code: bottom-right "CRLF" -> "LF").
+# Generate a hashed psk on Linux with: wpa_passphrase "MySSID" "MyPassword"
+
+ctrl_interface=/var/run/wpa_supplicant
+update_config=1
+country=NZ
+
+network={
+    ssid="YOUR_SSID"
+    psk="YOUR_PASSWORD"
+    key_mgmt=WPA-PSK
+}
