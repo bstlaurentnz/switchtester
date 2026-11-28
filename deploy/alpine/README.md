@@ -57,7 +57,10 @@ overlay brings both up on first boot. Copy these files to the **root of the FAT 
 ### 3. Boot and SSH in
 
 Insert the card and power up. Find the Pi's IP in your router's DHCP leases and
-`ssh root@<ip>`. This session is still diskless (running from RAM).
+`ssh root@<ip>`. The username must be `root`, because the bootstrap overlay only
+allows root login. If your key is refused, make sure the FAT partition has the LF
+version of `authorized_keys`, then reboot: the overlay only reads the file at boot.
+This session is still diskless (running from RAM).
 
 Run the standard setup. Choose `wlan0` and your network, enable `openssh`, create a
 user, and set the disk to `none` for now:
