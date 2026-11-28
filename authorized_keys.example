@@ -1,0 +1,12 @@
+# Copy to authorized_keys (gitignored), replace the line below with your SSH
+# public key(s), then copy it to the root of the SD card's FAT boot partition
+# alongside headless.apkovl.tar.gz. One key per line. Save with LF line endings.
+#
+# Get your public key on Windows (PowerShell):
+#   Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub
+# No key yet? Generate one:
+#   ssh-keygen -t ed25519
+#
+# Public keys only (.pub). Never put a private key here.
+
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAREPLACE_WITH_YOUR_PUBLIC_KEY user@host

@@ -50,7 +50,9 @@ overlay brings both up on first boot. Copy these files to the **root of the FAT 
 - `wpa_supplicant.conf`: copy `wpa_supplicant.conf.example` from the repo root, fill in
   your SSID and password, and save it with **LF** line endings. The real file is gitignored.
 
-Optional: `authorized_keys` with your SSH public key. Without it, see the overlay's README for the default login.
+- `authorized_keys` (optional, recommended): copy `authorized_keys.example` from the
+  repo root, replace the placeholder with your SSH public key, and save with **LF** line
+  endings. The real file is gitignored. Without it, see the overlay's README for the default login.
 
 ### 3. Boot and SSH in
 
