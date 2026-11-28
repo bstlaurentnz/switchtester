@@ -138,6 +138,7 @@ EOF
 
 # ---------- Services ----------
 echo "== Services"
+mkdir -p /usr/local/sbin /etc/init.d
 install -m 0755 "$HERE/switchtester-mode" /usr/local/sbin/switchtester-mode
 install -m 0755 "$HERE/switchtester-netmode.initd" /etc/init.d/switchtester-netmode
 sed -e "s|@INSTALL_DIR@|$INSTALL_DIR|g" -e "s|@SERVICE_USER@|$SERVICE_USER|g" \
