@@ -12,7 +12,7 @@ import os
 import threading
 import time
 
-from flask import Flask, Response, render_template, stream_with_context, url_for
+from flask import Flask, Response, redirect, render_template, stream_with_context, url_for
 
 from .tester import diode_scan, load_game, scan_matrix, setup_gpio
 
@@ -52,6 +52,15 @@ def _load_game_if_needed(slug: str) -> dict:
 @app.route("/")
 def index():
     return render_template("index.html", games=_games_list())
+
+
+@app.errorhandler(404)
+def captive_redirect(_err):
+    # Captive portal: OS connectivity probes (Android /generate_204, iOS
+    # /hotspot-detect.html, Windows /connecttest.txt, ...) arrive here via
+    # DNS hijack + DNAT. Any non-success reply makes the OS show its sign-in
+    # sheet; redirecting lands that sheet on the game list.
+    return redirect(url_for("index"), code=302)
 
 
 @app.route("/game/<slug>")
