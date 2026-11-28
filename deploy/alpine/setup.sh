@@ -1,8 +1,9 @@
 #!/bin/sh
 # Alpine Linux (sys mode) setup for Raspberry Pi Zero 2 W.
 #
-# Run as root from the repo checkout, passing the user the web service runs as:
-#   doas sh deploy/alpine/setup.sh <user>
+# Run as root from the repo checkout. The web service runs as <user>
+# (default: switchtester, which must already exist):
+#   doas sh deploy/alpine/setup.sh [user]
 #
 # Idempotent: safe to re-run after pulling changes.
 # See deploy/alpine/README.md for the full install procedure.
@@ -10,13 +11,13 @@
 set -eu
 
 if [ "$(id -u)" -ne 0 ]; then
-    echo "Run as root: doas sh $0 <user>" >&2
+    echo "Run as root: doas sh $0 [user]" >&2
     exit 1
 fi
 
-SERVICE_USER=${1:-${DOAS_USER:-${SUDO_USER:-}}}
-if [ -z "$SERVICE_USER" ] || ! id "$SERVICE_USER" >/dev/null 2>&1; then
-    echo "Usage: doas sh $0 <user>   (user must exist)" >&2
+SERVICE_USER=${1:-switchtester}
+if ! id "$SERVICE_USER" >/dev/null 2>&1; then
+    echo "User '$SERVICE_USER' does not exist. Create it first: adduser $SERVICE_USER" >&2
     exit 1
 fi
 

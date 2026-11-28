@@ -16,8 +16,8 @@ below is done either on that FAT partition or over SSH.
 
 | Flag file on FAT partition | Mode | Reach the Pi at |
 |----------------------------|------|-----------------|
-| absent | WiFi client on your network (development) | `ssh user@<dhcp-ip>`, `http://<dhcp-ip>:5000` |
-| `switchtester-ap` present | SwitchTester AP and captive portal | join SSID `SwitchTester`, any URL; `ssh user@10.42.0.1` |
+| absent | WiFi client on your network (development) | `ssh switchtester@<dhcp-ip>`, `http://<dhcp-ip>:5000` |
+| `switchtester-ap` present | SwitchTester AP and captive portal | join SSID `SwitchTester`, any URL; `ssh switchtester@10.42.0.1` |
 
 The flag file is an empty file named `switchtester-ap` in the root of the FAT drive.
 To switch modes, add or delete it from Windows and reboot, or switch on the Pi without
@@ -63,51 +63,121 @@ allows root login. If your key is refused, make sure the FAT partition has the L
 version of `authorized_keys`, then reboot: the overlay only reads the file at boot.
 This session is still diskless (running from RAM).
 
-Run the standard setup. Choose `wlan0` and your network, enable `openssh`, create a
-user, and set the disk to `none` for now:
+Run the standard setup. Choose `wlan0` and your network, and enable `openssh`.
+At the disk prompts, answer as follows:
+
+| Prompt | Answer |
+|--------|--------|
+| `No disks available. Try boot media /media/mmcblk0p1?` | `n` (`y` unmounts the kernel modules, so you would have to reboot) |
+| `Which disk(s) would you like to use?` | `none` (`mmcblk0` + `sys` would erase the card you booted from) |
+| `Enter where to store configs` | `none` |
+| `Enter apk cache directory` | `none` |
 
 ```sh
 setup-alpine
-apk add wpa_supplicant linux-firmware-brcm e2fsprogs cfdisk doas
+apk add wpa_supplicant linux-firmware-brcm e2fsprogs cfdisk
+# Image has no on-card package cache; drop the local repo line to silence warnings
+sed -i '\|/media/mmcblk0p1/apks|d' /etc/apk/repositories
 ```
 
-`wpa_supplicant` and `linux-firmware-brcm` must be installed **before** step 4, or the
+`wpa_supplicant` and `linux-firmware-brcm` must be installed **before** step 4.
+`setup-disk` copies the installed package list into the new system, so without them the
 sys install boots with no WiFi and you are locked out.
 
 ### 4. Sys-mode install to the same card
 
-Follow https://wiki.alpinelinux.org/wiki/Classic_install_or_sys_mode_on_Raspberry_Pi.
-In outline:
+Background: https://wiki.alpinelinux.org/wiki/Classic_install_or_sys_mode_on_Raspberry_Pi.
+`setup-disk` on the Pi needs the FAT partition mounted at `/mnt/boot`. Otherwise it fails with
+`ext4 is not supported. Only supported are: vfat`.
 
 ```sh
-cfdisk /dev/mmcblk0            # new primary partition in free space, type Linux
+cfdisk /dev/mmcblk0            # new primary partition in free space, type 83 Linux, Write
 mkfs.ext4 /dev/mmcblk0p2
+
+# cfdisk can make the kernel re-read the table and drop the /dev node for p1.
+# Recreate it if missing (179,1 from /proc/partitions).
+mdev -s
+[ -e /dev/mmcblk0p1 ] || mknod /dev/mmcblk0p1 b 179 1
+
 mount /dev/mmcblk0p2 /mnt
+mkdir -p /mnt/boot
+mount -t vfat /dev/mmcblk0p1 /mnt/boot
 setup-disk -m sys /mnt
-# Then the wiki's steps: move /mnt/boot onto the FAT partition, add the FAT
-# partition to /mnt/etc/fstab (mounted at /media/mmcblk0p1), and prefix
-# cmdline.txt with root=/dev/mmcblk0p2
 ```
 
-Delete `headless.apkovl.tar.gz` from the FAT partition, then reboot. The Pi boots from
-ext4 and rejoins your WiFi with the config from `setup-alpine`.
-
-### 5. Install the switch tester
+`setup-disk` writes the kernel to FAT, sets `root=UUID=...` in `cmdline.txt`, and creates
+`/mnt/etc/fstab`, which mounts FAT at `/boot`. It does **not** carry over the WiFi
+credentials, the `wlan0` DHCP config, or the SSH key from the bootstrap session. Copy them in
+before rebooting:
 
 ```sh
-ssh <user>@<ip>
+cp /mnt/boot/wpa_supplicant.conf /mnt/etc/wpa_supplicant/wpa_supplicant.conf
+chmod 600 /mnt/etc/wpa_supplicant/wpa_supplicant.conf
+
+grep -q wlan0 /mnt/etc/network/interfaces || cat >> /mnt/etc/network/interfaces <<'EOF'
+
+auto wlan0
+iface wlan0 inet dhcp
+EOF
+
+mkdir -p /mnt/root/.ssh
+cp /mnt/boot/authorized_keys /mnt/root/.ssh/authorized_keys
+chmod 700 /mnt/root/.ssh; chmod 600 /mnt/root/.ssh/authorized_keys
+```
+
+Check before rebooting:
+
+```sh
+cat /mnt/boot/cmdline.txt                                      # root=UUID=...
+cat /mnt/etc/fstab                                             # / ext4, /boot vfat
+grep -E 'wpa_supplicant|linux-firmware-brcm|openssh' /mnt/etc/apk/world
+ls /mnt/etc/runlevels/*/ | grep -E 'wpa|sshd|networking'      # all three
+grep -c 'ssid=' /mnt/etc/wpa_supplicant/wpa_supplicant.conf    # 1 or more
+```
+
+Remove the overlay and reboot:
+
+```sh
+rm /mnt/boot/headless.apkovl.tar.gz
+sync; umount /mnt/boot /mnt; reboot
+```
+
+SSH back in as root. The host key changes because the bootstrap used temporary keys,
+so clear the old entry with `ssh-keygen -R <ip>` on Windows if SSH complains. Once WiFi
+has survived the reboot, delete `wpa_supplicant.conf` from the FAT partition: it holds your
+WiFi password in plain text on a partition any computer can read.
+
+### 5. Create the service user
+
+The web service runs as the user `switchtester`:
+
+```sh
+adduser switchtester
+apk add doas git
+echo 'permit persist :wheel' > /etc/doas.d/doas.conf
+addgroup switchtester wheel
+mkdir -p /home/switchtester/.ssh
+cp /root/.ssh/authorized_keys /home/switchtester/.ssh/
+chown -R switchtester:switchtester /home/switchtester/.ssh
+chmod 700 /home/switchtester/.ssh
+```
+
+### 6. Install the switch tester
+
+```sh
+ssh switchtester@<ip>
 git clone https://github.com/bstlaurentnz/switchtester.git
 cd switchtester
 git switch rpi-zero2w            # until merged
-doas sh deploy/alpine/setup.sh <user>
+doas sh deploy/alpine/setup.sh   # user defaults to switchtester
 doas reboot
 ```
 
 `setup.sh` does the following:
 
 - Installs the packages: python3, build tools for RPi.GPIO, wpa_supplicant, hostapd, dnsmasq, iptables, and uv.
-- Runs `uv sync` as `<user>`.
-- Adds `<user>` to group `gpio` and sets `/dev/gpiomem` to `root:gpio 0660`.
+- Runs `uv sync` as `switchtester`.
+- Adds `switchtester` to group `gpio` and sets `/dev/gpiomem` to `root:gpio 0660`.
 - Installs `usercfg.txt` on the FAT partition (`enable_uart=0`, `dtparam=spi=off`) and
   removes any serial console from `cmdline.txt` and `/etc/inittab`.
 - Writes `/etc/switchtester/hostapd.conf` and `dnsmasq.conf`.
@@ -147,7 +217,7 @@ Web UI log: `/var/log/switchtester-web.log`.
 
 If the Pi does not come back on your WiFi, you have two options:
 
-- Create `switchtester-ap` on the FAT drive and boot. Join `SwitchTester`, then `ssh <user>@10.42.0.1`.
+- Create `switchtester-ap` on the FAT drive and boot. Join `SwitchTester`, then `ssh switchtester@10.42.0.1`.
 - Use a mini-HDMI monitor and a USB keyboard on the OTG port for a local console.
 
 
