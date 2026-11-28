@@ -18,7 +18,7 @@ Supported games: Mata Hari (1978), Atlantis (1989). Adding a game requires only 
 
 Supported hosts:
 - **Raspberry Pi 5 / Raspberry Pi OS** -- lgpio on gpiochip4; deployed with `deploy/setup.sh` (systemd, NetworkManager)
-- **Raspberry Pi Zero 2 W / Alpine Linux aarch64 (sys mode)** -- RPi.GPIO via /dev/gpiomem; deployed with
+- **Raspberry Pi Zero 2 W / Alpine Linux armv7 (sys mode)** -- RPi.GPIO via /dev/gpiomem; deployed with
   `deploy/alpine/setup.sh` (OpenRC, wpa_supplicant/hostapd/dnsmasq). See [deploy/alpine/README.md](deploy/alpine/README.md).
 
 Same 40-pin header and BCM numbering on both hosts, so platform JSONs need no remap. On the Zero 2 W the

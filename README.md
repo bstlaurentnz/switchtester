@@ -47,7 +47,7 @@ Supported hosts:
 | Host | OS | Deploy |
 |------|----|--------|
 | Raspberry Pi 5 | Raspberry Pi OS | `bash deploy/setup.sh` (below) |
-| Raspberry Pi Zero 2 W | Alpine Linux aarch64, sys mode | [deploy/alpine/README.md](deploy/alpine/README.md) |
+| Raspberry Pi Zero 2 W | Alpine Linux armv7, sys mode | [deploy/alpine/README.md](deploy/alpine/README.md) |
 
 No pin remap is needed between them: the header and BCM numbering are identical. On the
 Zero 2 W, the UART and SPI are turned off because they share pins with the switch matrix.

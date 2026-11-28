@@ -1,7 +1,7 @@
 # Alpine Linux on Raspberry Pi Zero 2 W
 
 Install procedure for running the switch tester on a Pi Zero 2 W with Alpine Linux
-(aarch64) in **sys mode** (classic ext4 root). Diskless mode is tracked in
+(armv7, 32-bit) in **sys mode** (classic ext4 root). Diskless mode is tracked in
 [issue #2](https://github.com/bstlaurentnz/switchtester/issues/2).
 
 The Zero 2 W has 2.4 GHz WiFi but no Ethernet. Windows can only read and write the
@@ -34,8 +34,9 @@ switchtester-mode status
 
 ### 1. Write the image
 
-Download the Alpine **aarch64 Raspberry Pi** image (`alpine-rpi-<ver>-aarch64.img.gz`)
-from https://alpinelinux.org/downloads/. In Raspberry Pi Imager, pick
+Download the Alpine **armv7 Raspberry Pi** image (`alpine-rpi-<ver>-armv7.img.gz`). 32-bit is
+preferred on the 512 MB Zero 2 W because it uses less memory than aarch64. aarch64 also works,
+but the kernel and packages must match. Get it from https://alpinelinux.org/downloads/. In Raspberry Pi Imager, pick
 "Use custom" and write it. Skip Imager's OS customisation, because it does not apply to Alpine.
 
 The card now has a single FAT partition, and the rest is unallocated. That space becomes the ext4 root in step 4.
