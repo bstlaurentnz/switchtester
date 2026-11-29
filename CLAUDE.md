@@ -84,7 +84,8 @@ Flask app in `web.py`, served on port 5000. Routes:
 
 | Route | Description |
 |-------|-------------|
-| `/` | Game selection -- lists all JSON files in the games directory |
+| `/` | Board selection -- lists platforms/*.json by `name`, with game counts |
+| `/board/<platform>` | Game selection -- games whose `platform` matches |
 | `/game/<slug>` | Dashboard for a game (links to all test modes) |
 | `/game/<slug>/list` | All switches with switch number, name, and wire colours |
 | `/game/<slug>/snapshot` | One-shot matrix read shown as a grid |
@@ -95,6 +96,10 @@ GPIO is shared between routes via a threading lock. Switching games re-runs `set
 Walk test, pin continuity, and remap are CLI-only (they require interactive back-and-forth).
 
 ### Adding a new game
+
+Set `"platform"` to the filename (without `.json`) of a file in `platforms/`; the
+platform's `"platform"` field must match its filename. Give the platform a `"name"` -- it is
+the label shown in the web UI's board picker.
 
 Create a JSON file in `games/` following the schema in `games/mata_hari.json`. `num_cols`
 and `num_rows` are inferred from the max col/row values in the switches list, so a 6x8

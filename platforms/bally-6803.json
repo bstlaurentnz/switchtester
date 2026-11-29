@@ -1,5 +1,6 @@
 {
     "platform": "bally-6803",
+    "name": "Bally 6803",
     "description": "Bally 6803 platform, 6x8 switch matrix (48 switches). Signals on J3 and J4, 15-pin 0.100\" Molex KK. J4-6 is KEY; Return I4 (row 4) is accessible via J3-6 only.",
     "col_pins": [
         16,
