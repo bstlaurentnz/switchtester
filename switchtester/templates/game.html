@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ game.game_name }}{% endblock %}
 {% block nav_title %}{{ game.game_name }}{% endblock %}
-{% block nav_links %}<a href="/">Games</a>{% endblock %}
+{% block nav_links %}<a href="/board/{{ game.platform }}">Games</a>{% endblock %}
 
 {% block content %}
 <h1>{{ game.game_name }}</h1>

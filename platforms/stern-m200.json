@@ -1,5 +1,6 @@
 {
     "platform": "stern-m200",
+    "name": "Stern M100 / M200",
     "description": "Stern M-200 MPU closely derived from the Bally AS-2518-17, 5x8 switch matrix",
     "col_pins": [
         14,

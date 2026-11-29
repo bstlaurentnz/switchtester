@@ -1,5 +1,6 @@
 {
     "platform": "as-2518-17",
+    "name": "AS-2518-17 breakout v1",
     "description": "Bally AS-2518-17 solid state platform, 5x8 switch matrix",
     "col_pins": [14, 15, 18, 24, 23],
     "row_pins": [25, 8, 7, 1, 20, 12, 21, 16],
