@@ -22,8 +22,9 @@ completely powered off.
 GPIO pin assignments and connector positions for each platform are defined in
 `platforms/*.json`. See the wiring documents for board layout:
 
-- [wiring-as-2518-17-stern-m100-m200.md](wiring-as-2518-17-stern-m100-m200.md)
-- [wiring-bally-6803.md](wiring-bally-6803.md)
+- AS-2518-17 / Stern M100 / M200 breakout **v2** (current): [wiring-as-2518-17-stern-m100-m200.md](wiring-as-2518-17-stern-m100-m200.md)
+- AS-2518-17 / Stern M100 / M200 breakout **v1** (original, even header row only): [wiring-as-2518-17-v1.md](wiring-as-2518-17-v1.md)
+- Bally 6803 breakout: [wiring-bally-6803.md](wiring-bally-6803.md)
 
 
 ## Setup
