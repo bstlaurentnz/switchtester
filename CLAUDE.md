@@ -161,6 +161,10 @@ No ground connection to the game is needed.
 
 Strobes 0-1 reach both J2 and J3. Strobes 2-4 are J2 only.
 
+Two breakout boards exist. The table below is **v2** (current). **v1** uses only the even
+header row (Strobe 3 = BCM 24, Returns I3/I4/I6 = BCM 1/20/21) -- see
+[wiring-as-2518-17-v1.md](wiring-as-2518-17-v1.md).
+
 | Function  | BCM | Phys | J2    | J3    |
 |-----------|-----|------|-------|-------|
 | Strobe 0  | 14  | 8    | J2-1  | J3-2  |
@@ -179,8 +183,10 @@ Strobes 0-1 reach both J2 and J3. Strobes 2-4 are J2 only.
 
 \* Odd-side physical header pins (BCM 27, 5, 6, 19).
 
-See [wiring-as-2518-17-stern-m100-m200.md](wiring-as-2518-17-stern-m100-m200.md) for full
-board layout and [switchtester-wiring-17.svg](switchtester-wiring-17.svg) for the diagram.
+v2: [wiring-as-2518-17-stern-m100-m200.md](wiring-as-2518-17-stern-m100-m200.md) and
+[switchtester-wiring-17.svg](switchtester-wiring-17.svg).
+v1: [wiring-as-2518-17-v1.md](wiring-as-2518-17-v1.md) and
+[switchtester-wiring-17-v1.svg](switchtester-wiring-17-v1.svg).
 
 
 ### Bally 6803

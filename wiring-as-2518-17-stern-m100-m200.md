@@ -1,4 +1,10 @@
-# Switch Tester Breakout Board Wiring - Bally AS-2518-17 / Stern M100 / M200
+# Breakout Board v2 Wiring - Bally AS-2518-17 / Stern M100 / M200
+
+> **This is the v2 (current) breakout board.** For the original v1 board (even header
+> row only, uses BCM 1/20/21), see [wiring-as-2518-17-v1.md](wiring-as-2518-17-v1.md).
+>
+> Platform files: [platforms/as-2518-17-new-breakout.json](platforms/as-2518-17-new-breakout.json)
+> (web UI: "AS-2518-17 breakout v2") and [platforms/stern-m200.json](platforms/stern-m200.json).
 
 Connects the Raspberry Pi GPIO header to the Bally AS-2518-17 switch matrix
 connectors (J2 and J3 on the game). Switch matrix: 5 columns (strobes) x 8 rows
@@ -51,12 +57,13 @@ Even-side physical pins used: 8, 10, 12, 16, 22, 24, 26, 32, 36
 Odd-side physical pins used: 13, 29, 31, 35
 
 
-## Wiring diagram
+## Wiring diagram (v2)
 
-[switchtester-wiring-17.svg](switchtester-wiring-17.svg)
+![AS-2518-17 breakout v2 layout](switchtester-wiring-17.svg)
 
 
 ## Platform definitions
 
-platforms/as-2518-17.json and platforms/stern-m200.json contain the BCM pin
-arrays and connector labels used by the software.
+platforms/as-2518-17-new-breakout.json and platforms/stern-m200.json contain the BCM pin
+arrays and connector labels used by the software for this board. (platforms/as-2518-17.json
+is the v1 board.)
