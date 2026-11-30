@@ -29,12 +29,14 @@ GPIO pin assignments and connector positions for each platform are defined in
 
 ## Setup
 
-Step-by-step install guides, by Pi:
+**Recommended: Raspberry Pi Zero 2 W running Alpine Linux.** It is small, cheap, boots in
+seconds, and runs from a USB power bank under the playfield. Use the **Raspberry Pi 5** as a
+development platform. It has Ethernet, more RAM and a faster CPU, which help when working on the code.
 
-| Pi | OS | Network | Guide |
-|----|----|---------|-------|
-| Raspberry Pi 5 | Raspberry Pi OS (64-bit) | Ethernet for SSH, WiFi as the SwitchTester AP | [deploy/pi5/README.md](deploy/pi5/README.md) |
-| Raspberry Pi Zero 2 W | Alpine Linux armv7 (sys mode) | WiFi only: home network client for development, or SwitchTester AP, selected by a flag file on the SD card | [deploy/alpine/README.md](deploy/alpine/README.md) |
+| Pi | Role | OS | Network | Guide |
+|----|------|----|---------|-------|
+| Raspberry Pi Zero 2 W | **Recommended** for use on a machine | Alpine Linux armv7 (sys mode) | WiFi only: home network client for setup, or SwitchTester AP, selected by a flag file on the SD card | [deploy/alpine/README.md](deploy/alpine/README.md) |
+| Raspberry Pi 5 | Development | Raspberry Pi OS (64-bit) | Ethernet for SSH, WiFi as the SwitchTester AP | [deploy/pi5/README.md](deploy/pi5/README.md) |
 
 For development on any Linux Pi, install [uv](https://docs.astral.sh/uv/) and run `uv sync`.
 `RPi.GPIO` is Linux/ARM only and will not install on other platforms.
@@ -48,24 +50,19 @@ Zero 2 W, the UART and SPI are turned off because they share pins with the switc
 The web interface runs on the Pi and lets you use a phone or tablet to view the switch
 matrix while you are physically under the playfield -- no laptop needed.
 
-### Captive portal deployment (Pi 5 / Raspberry Pi OS)
+### Captive portal
 
-Full procedure in [deploy/pi5/README.md](deploy/pi5/README.md). In short, run the setup script once:
+Both Pis can run as a WiFi access point, SSID **SwitchTester**, with no password. Any URL
+typed in a browser on that network opens the web UI, and the web UI starts automatically on boot.
 
-```bash
-bash deploy/setup.sh
-```
+**Pi Zero 2 W (recommended):** `doas sh deploy/alpine/setup.sh`. The Pi has a single WiFi
+radio, so it is either a client on your home network (for setup and updates) or the
+SwitchTester AP. The mode is chosen at boot by an empty `switchtester-ap` file on the SD
+card's boot partition, or by `doas switchtester-mode ap|client`. See
+[deploy/alpine/README.md](deploy/alpine/README.md).
 
-What it sets up:
-
-- WiFi access point on `wlan0` -- SSID **SwitchTester**, no password
-- Captive portal: any URL typed in a browser on that network opens the web UI
-- HTTP/HTTPS traffic redirected to Flask on port 5000 via iptables
-- `switchtester-web` systemd service starts automatically on boot
-- Ethernet (`eth0`) is left unchanged -- SSH access over the network still works
-
-After setup: connect your phone to **SwitchTester**, open any URL, and the web UI appears.
-The Pi can still be reached via SSH over Ethernet.
+**Pi 5 (development):** `bash deploy/setup.sh`. WiFi is always the AP, and Ethernet stays on
+your home network for SSH. See [deploy/pi5/README.md](deploy/pi5/README.md).
 
 ### Web UI pages
 

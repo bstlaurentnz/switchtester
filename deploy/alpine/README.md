@@ -1,5 +1,8 @@
 # Alpine Linux on Raspberry Pi Zero 2 W
 
+**This is the recommended platform for using the switch tester on a machine.** For a
+development setup, see [Pi 5 / Raspberry Pi OS](../pi5/README.md).
+
 Install procedure for running the switch tester on a Pi Zero 2 W with Alpine Linux
 (armv7, 32-bit) in **sys mode** (classic ext4 root). Diskless mode is tracked in
 [issue #2](https://github.com/bstlaurentnz/switchtester/issues/2).

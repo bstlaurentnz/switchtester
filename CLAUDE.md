@@ -16,10 +16,12 @@ Supported platforms:
 
 Supported games: Mata Hari (1978), Atlantis (1989). Adding a game requires only a JSON file.
 
-Supported hosts:
-- **Raspberry Pi 5 / Raspberry Pi OS** -- lgpio on gpiochip4; deployed with `deploy/setup.sh` (systemd, NetworkManager)
-- **Raspberry Pi Zero 2 W / Alpine Linux armv7 (sys mode)** -- RPi.GPIO via /dev/gpiomem; deployed with
-  `deploy/alpine/setup.sh` (OpenRC, wpa_supplicant/hostapd/dnsmasq). See [deploy/alpine/README.md](deploy/alpine/README.md).
+Supported hosts (recommend the Zero 2 W first in all user-facing docs; the Pi 5 is the development platform):
+- **Raspberry Pi Zero 2 W / Alpine Linux armv7 (sys mode)** -- RECOMMENDED for field use. RPi.GPIO via
+  /dev/gpiomem; deployed with `deploy/alpine/setup.sh` (OpenRC, wpa_supplicant/hostapd/dnsmasq).
+  See [deploy/alpine/README.md](deploy/alpine/README.md).
+- **Raspberry Pi 5 / Raspberry Pi OS** -- DEVELOPMENT platform. lgpio on gpiochip4; deployed with
+  `deploy/setup.sh` (systemd, NetworkManager). See [deploy/pi5/README.md](deploy/pi5/README.md).
 
 Same 40-pin header and BCM numbering on both hosts, so platform JSONs need no remap. On the Zero 2 W the
 UART (BCM 14/15) and SPI0 (BCM 7/8/10) must be disabled because they overlap matrix pins
@@ -54,7 +56,8 @@ switchtester/cli.py     -- interactive commands and main() entry point
 switchtester/web.py     -- Flask web UI
 games/*.json            -- per-game switch definitions
 platforms/*.json        -- per-platform GPIO pin assignments
-deploy/setup.sh         -- one-shot deployment (captive portal, systemd service)
+deploy/alpine/          -- Zero 2 W / Alpine deployment (recommended host)
+deploy/setup.sh         -- Pi 5 / Raspberry Pi OS deployment (development host)
 ```
 
 **Key split:** `tester.py` contains no `print` or `input` -- it is pure hardware logic,
@@ -115,7 +118,7 @@ and `num_rows` are inferred from the max col/row values in the switches list, so
 matrix (Bally 6803) works without any code changes.
 
 
-## Deployment -- Pi Zero 2 W / Alpine
+## Deployment -- Pi Zero 2 W / Alpine (recommended)
 
 `deploy/alpine/setup.sh` (POSIX sh, run as root). `switchtester-netmode` (OpenRC) owns wlan0:
 an empty `switchtester-ap` file on the FAT boot partition selects AP + captive portal, otherwise
@@ -123,7 +126,7 @@ the Pi joins home WiFi as a client for development over SSH. `switchtester-mode 
 switches without pulling the card. Full procedure in [deploy/alpine/README.md](deploy/alpine/README.md).
 
 
-## Deployment (Captive Portal) -- Pi 5 / Raspberry Pi OS
+## Deployment (Captive Portal) -- Pi 5 / Raspberry Pi OS (development)
 
 `deploy/setup.sh` configures the Pi as a self-contained WiFi access point so a phone or
 tablet can use the web UI without a router. Run it once on the Pi:
