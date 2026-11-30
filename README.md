@@ -34,16 +34,10 @@ Step-by-step install guides, by Pi:
 | Pi | OS | Network | Guide |
 |----|----|---------|-------|
 | Raspberry Pi 5 | Raspberry Pi OS (64-bit) | Ethernet for SSH, WiFi as the SwitchTester AP | [deploy/pi5/README.md](deploy/pi5/README.md) |
+| Raspberry Pi Zero 2 W | Alpine Linux armv7 (sys mode) | WiFi only: home network client for development, or SwitchTester AP, selected by a flag file on the SD card | [deploy/alpine/README.md](deploy/alpine/README.md) |
 
 For development on any Linux Pi, install [uv](https://docs.astral.sh/uv/) and run `uv sync`.
 `RPi.GPIO` is Linux/ARM only and will not install on other platforms.
-
-Supported hosts:
-
-| Host | OS | Deploy |
-|------|----|--------|
-| Raspberry Pi 5 | Raspberry Pi OS | `bash deploy/setup.sh` (below) |
-| Raspberry Pi Zero 2 W | Alpine Linux armv7, sys mode | [deploy/alpine/README.md](deploy/alpine/README.md) |
 
 No pin remap is needed between them: the header and BCM numbering are identical. On the
 Zero 2 W, the UART and SPI are turned off because they share pins with the switch matrix.
