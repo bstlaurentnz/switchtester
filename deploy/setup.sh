@@ -5,6 +5,8 @@ set -e
 NEEDED=()
 dpkg -s iptables-persistent &>/dev/null || NEEDED+=(iptables-persistent)
 dpkg -s dnsmasq &>/dev/null || NEEDED+=(dnsmasq)
+# Pi 5 GPIO goes through lgpio (RPi.GPIO does not support the RP1 chip)
+dpkg -s python3-lgpio &>/dev/null || NEEDED+=(python3-lgpio)
 
 if [ ${#NEEDED[@]} -gt 0 ]; then
   echo "Installing missing packages: ${NEEDED[*]}"
@@ -17,7 +19,15 @@ cd "$(dirname "$0")/.."
 INSTALL_DIR=$(pwd)
 SERVICE_USER=$(whoami)
 
-# Install Python deps
+# Install Python deps.
+# The venv must see the apt-installed lgpio module, so it needs system site
+# packages. A plain `uv sync` would create a venv without them.
+if [ ! -f .venv/pyvenv.cfg ]; then
+  uv venv --system-site-packages
+elif ! grep -q '^include-system-site-packages = true' .venv/pyvenv.cfg; then
+  echo "WARNING: .venv exists without system site packages -- lgpio will not import."
+  echo "         Fix: rm -rf .venv && bash deploy/setup.sh"
+fi
 uv sync
 
 # ---------- Prevent NetworkManager from overwriting resolv.conf ----------

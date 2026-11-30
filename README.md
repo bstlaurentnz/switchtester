@@ -29,18 +29,13 @@ GPIO pin assignments and connector positions for each platform are defined in
 
 ## Setup
 
-Requires a Raspberry Pi running Linux with the `uv` package manager installed:
+Step-by-step install guides, by Pi:
 
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
+| Pi | OS | Network | Guide |
+|----|----|---------|-------|
+| Raspberry Pi 5 | Raspberry Pi OS (64-bit) | Ethernet for SSH, WiFi as the SwitchTester AP | [deploy/pi5/README.md](deploy/pi5/README.md) |
 
-Clone the repo and install dependencies:
-
-```bash
-uv sync
-```
-
+For development on any Linux Pi, install [uv](https://docs.astral.sh/uv/) and run `uv sync`.
 `RPi.GPIO` is Linux/ARM only and will not install on other platforms.
 
 
@@ -49,9 +44,9 @@ uv sync
 The web interface runs on the Pi and lets you use a phone or tablet to view the switch
 matrix while you are physically under the playfield -- no laptop needed.
 
-### Captive portal deployment
+### Captive portal deployment (Pi 5 / Raspberry Pi OS)
 
-Run the setup script once. It installs and configures everything:
+Full procedure in [deploy/pi5/README.md](deploy/pi5/README.md). In short, run the setup script once:
 
 ```bash
 bash deploy/setup.sh
