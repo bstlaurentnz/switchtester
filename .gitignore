@@ -20,3 +20,5 @@ __pycache__/
 # WiFi credentials (copy wpa_supplicant.conf.example)
 wpa_supplicant.conf
 authorized_keys
+
+*pdf
