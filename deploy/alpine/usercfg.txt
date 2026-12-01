@@ -1,0 +1,8 @@
+# switchtester: free GPIO pins used by the switch matrix.
+# Installed to the FAT boot partition by deploy/alpine/setup.sh.
+#
+# BCM 14/15 (UART) are strobe/return pins -- no serial console.
+enable_uart=0
+# BCM 7/8/10 (SPI0 CE1/CE0/MOSI) are return pins.
+dtparam=spi=off
+# BCM 2/3 are not used by any platform, I2C left at default.

@@ -23,6 +23,17 @@ Breakout boards (platform files):
 
 Supported games: Mata Hari (1978), Medusa (1981, AS-2518-35), Atlantis (1989). Adding a game requires only a JSON file.
 
+Supported hosts (recommend the Zero 2 W first in all user-facing docs; the Pi 5 is the development platform):
+- **Raspberry Pi Zero 2 W / Alpine Linux armv7 (sys mode)** -- RECOMMENDED for field use. RPi.GPIO via
+  /dev/gpiomem; deployed with `deploy/alpine/setup.sh` (OpenRC, wpa_supplicant/hostapd/dnsmasq).
+  See [deploy/alpine/README.md](deploy/alpine/README.md).
+- **Raspberry Pi 5 / Raspberry Pi OS** -- DEVELOPMENT platform. lgpio on gpiochip4; deployed with
+  `deploy/setup.sh` (systemd, NetworkManager). See [deploy/pi5/README.md](deploy/pi5/README.md).
+
+Same 40-pin header and BCM numbering on both hosts, so platform JSONs need no remap. On the Zero 2 W the
+UART (BCM 14/15) and SPI0 (BCM 7/8/10) must be disabled because they overlap matrix pins
+(`deploy/alpine/usercfg.txt`).
+
 
 ## Development Commands
 
@@ -52,7 +63,8 @@ switchtester/cli.py     -- interactive commands and main() entry point
 switchtester/web.py     -- Flask web UI
 games/*.json            -- per-game switch definitions
 platforms/*.json        -- per-platform GPIO pin assignments
-deploy/setup.sh         -- one-shot deployment (captive portal, systemd service)
+deploy/alpine/          -- Zero 2 W / Alpine deployment (recommended host)
+deploy/setup.sh         -- Pi 5 / Raspberry Pi OS deployment (development host)
 ```
 
 **Key split:** `tester.py` contains no `print` or `input` -- it is pure hardware logic,
@@ -71,6 +83,8 @@ importable by both `cli.py` and `web.py` without pulling in either frontend.
     "strobe_wires": {int: str},    # col index -> wire colour string
     "return_wires": {int: str},    # row index -> wire colour string
     "switch_map": {(col, row): (sw_num, name)},
+    "strobe_labels": [str],        # connector position per strobe, e.g. "J2-1/J3-2"
+    "return_labels": [str],        # connector position per return, e.g. "J2-8/J3-9"
 }
 ```
 
@@ -95,7 +109,7 @@ Flask app in `web.py`, served on port 5000. Routes:
 | `/board/<platform>` | Game selection -- games whose `platform` matches |
 | `/game/<slug>` | Dashboard for a game (links to all test modes) |
 | `/game/<slug>/list` | All switches with switch number, name, and wire colours |
-| `/game/<slug>/snapshot` | One-shot matrix read shown as a grid |
+| `/game/<slug>/snapshot` | Matrix read shown as a grid, with strobe (ST) / return (I) numbers and connector positions as headers |
 | `/game/<slug>/diode` | Diode test -- lists switches with shorted diodes |
 | `/game/<slug>/monitor` | Live monitor via server-sent events (SSE), 50 ms poll |
 
@@ -113,7 +127,15 @@ and `num_rows` are inferred from the max col/row values in the switches list, so
 matrix (Bally 6803) works without any code changes.
 
 
-## Deployment (Captive Portal)
+## Deployment -- Pi Zero 2 W / Alpine (recommended)
+
+`deploy/alpine/setup.sh` (POSIX sh, run as root). `switchtester-netmode` (OpenRC) owns wlan0:
+an empty `switchtester-ap` file on the FAT boot partition selects AP + captive portal, otherwise
+the Pi joins home WiFi as a client for development over SSH. `switchtester-mode ap|client|status`
+switches without pulling the card. Full procedure in [deploy/alpine/README.md](deploy/alpine/README.md).
+
+
+## Deployment (Captive Portal) -- Pi 5 / Raspberry Pi OS (development)
 
 `deploy/setup.sh` configures the Pi as a self-contained WiFi access point so a phone or
 tablet can use the web UI without a router. Run it once on the Pi:
@@ -230,6 +252,8 @@ See [wiring-bally-6803.md](wiring-bally-6803.md) for full board layout and
 - Physical button on Pi to cycle test modes
 - Status LED
 - JSON definitions for additional games
+- Alpine diskless mode on the Zero 2 W (power-cut resilience) --
+  [issue #2](https://github.com/bstlaurentnz/switchtester/issues/2)
 
 
 ## Coding Preferences

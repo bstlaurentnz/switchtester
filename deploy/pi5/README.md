@@ -1,5 +1,8 @@
 # Raspberry Pi 5 / Raspberry Pi OS
 
+**This is the development platform.** For using the tester on a machine, the recommended
+platform is the [Pi Zero 2 W with Alpine Linux](../alpine/README.md).
+
 Install procedure for running the switch tester on a Raspberry Pi 5 with Raspberry Pi OS
 (Debian 13 "trixie" based, 64-bit). The Pi 5 has Ethernet, so the setup is simpler
 than the Zero 2 W:

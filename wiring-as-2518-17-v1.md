@@ -12,7 +12,7 @@
 > | Platform file | [platforms/as-2518-17.json](platforms/as-2518-17.json) | [platforms/as-2518-35.json](platforms/as-2518-35.json) ([platforms/stern-m200.json](platforms/stern-m200.json) has the same 5x8 pins) |
 > | Web UI board name | AS-2518-17 breakout v1 | AS-2518-35 breakout |
 >
-> v1 works on the Pi 5 and the Pi Zero 2 W. BCM 1 is only touched by the firmware at boot.
+> v1 works on the Pi Zero 2 W and the Pi 5. BCM 1 is only touched by the firmware at boot.
 
 ![AS-2518-17 breakout v1 layout](switchtester-wiring-17-v1.svg)
 

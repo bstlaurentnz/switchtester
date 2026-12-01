@@ -161,6 +161,9 @@ def load_game(path):
         "switch_map": switch_map,
         "num_cols": num_cols,
         "num_rows": num_rows,
+        # Connector positions from the platform file, e.g. "J2-1/J3-2"
+        "strobe_labels": list(_STROBE_LABELS),
+        "return_labels": list(_RETURN_LABELS),
     }
 
 

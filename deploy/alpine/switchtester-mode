@@ -1,0 +1,149 @@
+#!/bin/sh
+# switchtester-mode -- own wlan0 and switch between WiFi client and SwitchTester AP.
+#
+# Mode is chosen by a flag file on the FAT boot partition:
+#   <bootfs>/switchtester-ap present  -> AP + captive portal
+#   absent                            -> WiFi client (wpa_supplicant + udhcpc)
+#
+# Usage:
+#   switchtester-mode apply    apply the mode selected by the flag (used at boot)
+#   switchtester-mode ap       create the flag and switch to AP now
+#   switchtester-mode client   remove the flag and switch to client now
+#   switchtester-mode down     stop everything on wlan0
+#   switchtester-mode status   print current mode and flag location
+#
+# Installed to /usr/local/sbin by deploy/alpine/setup.sh. Must run as root.
+
+set -u
+
+IFACE=wlan0
+AP_ADDR=10.42.0.1
+AP_CIDR=24
+WEB_PORT=5000
+CONF_DIR=/etc/switchtester
+WPA_CONF=/etc/wpa_supplicant/wpa_supplicant.conf
+RUN=/run/switchtester
+FLAG_NAME=switchtester-ap
+
+log() { echo "switchtester-mode: $*"; logger -t switchtester-mode "$*" 2>/dev/null || true; }
+
+find_bootfs() {
+    for d in /media/mmcblk0p1 /boot /boot/firmware; do
+        if [ -f "$d/config.txt" ]; then
+            echo "$d"
+            return 0
+        fi
+    done
+    return 1
+}
+
+flag_path() {
+    b=$(find_bootfs) || return 1
+    echo "$b/$FLAG_NAME"
+}
+
+kill_pidfile() {
+    if [ -f "$1" ]; then
+        kill "$(cat "$1")" 2>/dev/null || true
+        rm -f "$1"
+    fi
+}
+
+nat_clear() {
+    iptables -t nat -S PREROUTING 2>/dev/null | grep "switchtester" | while read -r rule; do
+        # shellcheck disable=SC2046
+        iptables -t nat $(echo "$rule" | sed 's/^-A/-D/')
+    done
+}
+
+nat_add() {
+    nat_clear
+    for port in 80 443; do
+        iptables -t nat -A PREROUTING -i "$IFACE" -p tcp --dport "$port" \
+            -m comment --comment "switchtester" \
+            -j DNAT --to-destination "$AP_ADDR:$WEB_PORT"
+    done
+}
+
+down() {
+    nat_clear
+    kill_pidfile "$RUN/hostapd.pid"
+    kill_pidfile "$RUN/dnsmasq.pid"
+    kill_pidfile "$RUN/udhcpc.pid"
+    kill_pidfile "$RUN/wpa_supplicant.pid"
+    # Catch instances started outside this script (e.g. by setup-alpine's services)
+    pkill -f "wpa_supplicant.*-i *$IFACE" 2>/dev/null || true
+    pkill -f "udhcpc.*-i *$IFACE" 2>/dev/null || true
+    sleep 1
+    ip addr flush dev "$IFACE" 2>/dev/null || true
+}
+
+start_client() {
+    if [ ! -f "$WPA_CONF" ]; then
+        log "ERROR: $WPA_CONF missing, cannot start client mode"
+        return 1
+    fi
+    ip link set "$IFACE" up
+    wpa_supplicant -B -i "$IFACE" -c "$WPA_CONF" -P "$RUN/wpa_supplicant.pid" || return 1
+    # -b: background if no lease yet; keeps retrying
+    udhcpc -i "$IFACE" -b -p "$RUN/udhcpc.pid" -x "hostname:$(hostname)" || return 1
+    log "client mode on $IFACE"
+}
+
+start_ap() {
+    ip link set "$IFACE" up
+    ip addr add "$AP_ADDR/$AP_CIDR" dev "$IFACE"
+    hostapd -B -P "$RUN/hostapd.pid" "$CONF_DIR/hostapd.conf" || return 1
+    dnsmasq --conf-file="$CONF_DIR/dnsmasq.conf" --pid-file="$RUN/dnsmasq.pid" || return 1
+    nat_add
+    log "AP mode on $IFACE ($AP_ADDR), SSID SwitchTester"
+}
+
+apply() {
+    mkdir -p "$RUN"
+    down
+    fp=$(flag_path) || { log "WARNING: FAT boot partition not found, defaulting to client"; fp=""; }
+    if [ -n "$fp" ] && [ -f "$fp" ]; then
+        start_ap
+    else
+        start_client
+    fi
+}
+
+set_flag() {
+    fp=$(flag_path) || { log "ERROR: FAT boot partition not found"; exit 1; }
+    b=$(dirname "$fp")
+    # FAT may be mounted read-only
+    mount -o remount,rw "$b" 2>/dev/null || true
+    if [ "$1" = on ]; then
+        : > "$fp"
+    else
+        rm -f "$fp"
+    fi
+    sync
+}
+
+status() {
+    fp=$(flag_path) || fp="(FAT boot partition not found)"
+    if [ -f "$RUN/hostapd.pid" ]; then
+        echo "mode: ap"
+    elif [ -f "$RUN/wpa_supplicant.pid" ]; then
+        echo "mode: client"
+    else
+        echo "mode: down"
+    fi
+    echo "flag: $fp ($( [ -f "$fp" ] && echo present || echo absent ))"
+    ip -4 addr show dev "$IFACE" 2>/dev/null | grep inet || true
+}
+
+case "${1:-}" in
+    apply)  apply ;;
+    ap)     set_flag on;  apply ;;
+    client) set_flag off; apply ;;
+    down)   down ;;
+    status) status ;;
+    *)
+        echo "usage: $0 apply|ap|client|down|status" >&2
+        exit 2
+        ;;
+esac

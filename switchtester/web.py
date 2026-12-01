@@ -12,7 +12,7 @@ import os
 import threading
 import time
 
-from flask import Flask, Response, render_template, stream_with_context, url_for
+from flask import Flask, Response, redirect, render_template, stream_with_context, url_for
 
 from .tester import diode_scan, load_game, scan_matrix, setup_gpio
 
@@ -94,6 +94,15 @@ def board_games(platform):
     )
 
 
+@app.errorhandler(404)
+def captive_redirect(_err):
+    # Captive portal: OS connectivity probes (Android /generate_204, iOS
+    # /hotspot-detect.html, Windows /connecttest.txt, ...) arrive here via
+    # DNS hijack + DNAT. Any non-success reply makes the OS show its sign-in
+    # sheet; redirecting lands that sheet on the game list.
+    return redirect(url_for("index"), code=302)
+
+
 @app.route("/game/<slug>")
 def game_dashboard(slug):
     with _gpio_lock:
@@ -125,14 +134,25 @@ def snapshot(slug):
     with _gpio_lock:
         game = _load_game_if_needed(slug)
         closed = scan_matrix(game)
+    def _label(labels, i):
+        return labels[i] if i < len(labels) else ""
+
+    strobes = [
+        {"num": f"ST{c}", "conn": _label(game.get("strobe_labels", []), c)}
+        for c in range(game["num_cols"])
+    ]
     grid = []
     for r in range(game["num_rows"]):
         row_cells = []
         for c in range(game["num_cols"]):
             sw_num, name = game["switch_map"].get((c, r), (0, "?"))
             row_cells.append({"num": sw_num, "name": name, "closed": (c, r) in closed})
-        grid.append(row_cells)
-    return render_template("snapshot.html", game=game, slug=slug, grid=grid)
+        grid.append({
+            "num": f"I{r}",
+            "conn": _label(game.get("return_labels", []), r),
+            "cells": row_cells,
+        })
+    return render_template("snapshot.html", game=game, slug=slug, grid=grid, strobes=strobes)
 
 
 @app.route("/game/<slug>/diode")
