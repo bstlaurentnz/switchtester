@@ -1,15 +1,16 @@
 # Breakout Board v1 Wiring - Bally AS-2518-17 / Stern M100 / M200
 
-> **This is the v1 (original) breakout board.** For the current v2 board, see
-> [wiring-as-2518-17-stern-m100-m200.md](wiring-as-2518-17-stern-m100-m200.md).
+> **This is the v1 (original) breakout board.** The current board is the AS-2518-35
+> breakout; see [wiring-as-2518-35.md](wiring-as-2518-35.md).
 >
-> | | v1 (this document) | v2 |
+> | | v1 (this document) | AS-2518-35 breakout |
 > |---|---|---|
 > | Pi header pins | Even (edge) row only | Even row plus odd pins 13, 29, 31, 35 |
+> | Strobe 5 (J4-8, for AS-2518-35 6x8 games) | No | Yes (BCM 24, pin 18) |
 > | Uses BCM 1 (HAT EEPROM ID_SC) | Yes (Return I3) | No |
 > | Uses BCM 20/21 (PCM) | Yes (Returns I4, I6) | No |
-> | Platform file | [platforms/as-2518-17.json](platforms/as-2518-17.json) | [platforms/as-2518-17-new-breakout.json](platforms/as-2518-17-new-breakout.json), [platforms/stern-m200.json](platforms/stern-m200.json) |
-> | Web UI board name | AS-2518-17 breakout v1 | AS-2518-17 breakout v2 |
+> | Platform file | [platforms/as-2518-17.json](platforms/as-2518-17.json) | [platforms/as-2518-35.json](platforms/as-2518-35.json) ([platforms/stern-m200.json](platforms/stern-m200.json) has the same 5x8 pins) |
+> | Web UI board name | AS-2518-17 breakout v1 | AS-2518-35 breakout |
 >
 > v1 works on the Pi 5 and the Pi Zero 2 W. BCM 1 is only touched by the firmware at boot.
 
@@ -52,7 +53,7 @@ Perfboard: 20 columns x 5 rows, 0.100" pitch
 | 19 | 38 (BCM 20) | -- | -- | Return I4 jumper dest |
 | 20 | 40 (BCM 21) | -- | -- | Return I6 jumper dest |
 
-The pre-v2 version of this table, and the original diagram, had BCM 16 and BCM 20 swapped
+The original version of this table, and the original diagram, had BCM 16 and BCM 20 swapped
 on cols 18 and 19. Physical pin 36 is BCM 16 and pin 38 is BCM 20; the table and diagram
 above are corrected. `platforms/as-2518-17.json` was already correct.
 

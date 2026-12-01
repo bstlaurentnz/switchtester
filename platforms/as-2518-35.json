@@ -1,13 +1,14 @@
 {
-    "platform": "as-2518-17-new-breakout",
-    "name": "AS-2518-17 breakout v2",
-    "description": "Bally AS-2518-17 solid state platform, 5x8 switch matrix",
+    "platform": "as-2518-35",
+    "name": "AS-2518-35 breakout",
+    "description": "Bally AS-2518-35 / AS-2518-17 / Stern M100-M200 breakout. Strobes 0-4 and returns on J2/J3; Strobe 5 on header pin 18 (BCM 24) to MPU connector J4-8, used by some -35 games (e.g. Medusa). 5x8 games ignore Strobe 5.",
     "col_pins": [
         14,
         15,
         18,
         27,
-        23
+        23,
+        24
     ],
     "row_pins": [
         25,
@@ -24,7 +25,8 @@
         "J2-2/J3-3",
         "J2-3",
         "J2-4",
-        "J2-5"
+        "J2-5",
+        "J4-8"
     ],
     "return_labels": [
         "J2-8/J3-9",
