@@ -3,15 +3,15 @@
 {% block nav_title %}Switch Tester{% endblock %}
 
 {% block content %}
-<h1>Select Game</h1>
-{% if games %}
-  {% for slug, name in games %}
-  <a href="/game/{{ slug }}" class="btn">
+<h1>Select Board</h1>
+{% if boards %}
+  {% for slug, name, description, count in boards %}
+  <a href="/board/{{ slug }}" class="btn">
     {{ name }}
-    <span class="sub">{{ slug }}.json</span>
+    <span class="sub">{{ count }} game{{ "" if count == 1 else "s" }}{% if description %} -- {{ description }}{% endif %}</span>
   </a>
   {% endfor %}
 {% else %}
-  <p style="color:#888">No game files found in the games/ directory.</p>
+  <p style="color:#888">No platform files found in the platforms/ directory.</p>
 {% endif %}
 {% endblock %}

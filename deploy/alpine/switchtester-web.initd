@@ -1,0 +1,24 @@
+#!/sbin/openrc-run
+# Template -- setup.sh substitutes @INSTALL_DIR@ and @SERVICE_USER@ and installs
+# the result to /etc/init.d/switchtester-web.
+
+name="switchtester-web"
+description="Switch Tester Web UI"
+
+supervisor=supervise-daemon
+command="@INSTALL_DIR@/.venv/bin/switch-tester-web"
+command_user="@SERVICE_USER@"
+directory="@INSTALL_DIR@"
+respawn_delay=5
+respawn_max=0
+output_log="/var/log/switchtester-web.log"
+error_log="/var/log/switchtester-web.log"
+
+depend() {
+    need localmount
+    after switchtester-netmode
+}
+
+start_pre() {
+    checkpath -f -o "@SERVICE_USER@" -m 0644 /var/log/switchtester-web.log
+}

@@ -1,63 +1,118 @@
 # Switch Tester
 
-Raspberry Pi tool for testing the switch matrix on early Bally solid-state pinball machines. Connects directly to the playfield switch harness (bypassing the MPU) to test switches, diodes, and wiring continuity.
+Raspberry Pi tool for testing the switch matrix on Bally and Stern solid-state pinball
+machines. Connects directly to the playfield switch harness, bypassing the MPU, to test
+switches, diodes, and wiring continuity. The machine does not need to be powered on.
 
-First supported game: Bally Mata Hari (1978), AS-2518-17 platform.
+Supported platforms:
 
-Future plans include supporting other platforms, such as the Bally 6803. Basically any platform that uses up to 16 pins for its switch matrix on a single connector. (could do more than that, but the wiring on the breakout board would get really messy)
+| Platform | Matrix | Games |
+|----------|--------|-------|
+| Bally AS-2518-17 | 5x8 | Mata Hari (1978) |
+| Bally AS-2518-35 | 5x8 on J2/J3, plus Strobe 5 on J4-8 (6x8) | Medusa (1981) |
+| Stern M100 / M200 | 5x8 | Meteor (same board as AS-2518-17) |
+| Bally 6803 | 6x8 | Atlantis (1989) |
+
+**AS-2518-35 compatibility (assumed):** the -35 is treated as a superset of the -17. Strobes
+0-4 and returns I0-I7 are on the same J2/J3 pins. This is based on the -35 running -17 games
+([Action Pinball](https://actionpinball.com/tech/ballyrom.php)). Some -35 games also use a
+6th strobe on MPU connector **J4-8**. The Medusa tech chart puts switches 41-48 there: the
+movable flipper end-of-stroke switch and the 7-bank drop targets. The **AS-2518-35 breakout**
+handles all of these: J2/J3 for every -17, -35 and Stern M100/M200 game, plus a lead from Pi
+header pin 18 (BCM 24) to J4-8 for Strobe 5. This has not yet been tested on a -35 machine.
+
 
 ## Hardware
 
-A breakout board bridges the Raspberry Pi GPIO header to the game's J2 (playfield switches) and J3 (cabinet switches) Molex KK connectors. No ground connection to the game is needed.
+A breakout board bridges the Raspberry Pi GPIO header to the game's switch connectors
+(Molex KK 0.100"). No ground connection to the game is needed. The machine can remain
+completely powered off.
 
-![Breakout board layout](switch_tester_perfboard_layout_as-2518-17.svg)
+GPIO pin assignments and connector positions for each platform are defined in
+`platforms/*.json`. See the wiring documents for board layout:
 
-GPIO pin assignments and connector positions are defined in `platforms/as-2518-17.json`.
+- **AS-2518-35 breakout** (current; also AS-2518-17 and Stern M100 / M200): [wiring-as-2518-35.md](wiring-as-2518-35.md)
+- AS-2518-17 breakout **v1** (original, even header row only, no Strobe 5): [wiring-as-2518-17-v1.md](wiring-as-2518-17-v1.md)
+- Bally 6803 breakout: [wiring-bally-6803.md](wiring-bally-6803.md)
 
-## Prerequisite - setting up the Raspberry Pi
-
-Currently this tool works on the interactively on the linux commandline. As such you need a pi with the following:
-
-- Network connectivity (Wireless strongly recommended)
-- A stable source of USB power appropriate to your Pi
-- SSH configured
-- SSH tested using your account and password (or other authentication method)
-- the `uv` package manager installed (does NOT need to be root): 
-
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-- This repo downloaded / cloned and in a location that you can write to (your homedir is a great choice)
 
 ## Setup
 
-Requires a Raspberry Pi running Linux. Uses `uv` for package management.
+**Recommended: Raspberry Pi Zero 2 W running Alpine Linux.** It is small, cheap, boots in
+seconds, and runs from a USB power bank under the playfield. Use the **Raspberry Pi 5** as a
+development platform. It has Ethernet, more RAM and a faster CPU, which help when working on the code.
 
-```bash
-uv sync
-```
+| Pi | Role | OS | Network | Guide |
+|----|------|----|---------|-------|
+| Raspberry Pi Zero 2 W | **Recommended** for use on a machine | Alpine Linux armv7 (sys mode) | WiFi only: home network client for setup, or SwitchTester AP, selected by a flag file on the SD card | [deploy/alpine/README.md](deploy/alpine/README.md) |
+| Raspberry Pi 5 | Development | Raspberry Pi OS (64-bit) | Ethernet for SSH, WiFi as the SwitchTester AP | [deploy/pi5/README.md](deploy/pi5/README.md) |
 
-`RPi.GPIO` is Linux/ARM only and will not install on other platforms. On a Pi 5, `lgpio` is used automatically instead.
+For development on any Linux Pi, install [uv](https://docs.astral.sh/uv/) and run `uv sync`.
+`RPi.GPIO` is Linux/ARM only and will not install on other platforms.
+
+No pin remap is needed between them: the header and BCM numbering are identical. On the
+Zero 2 W, the UART and SPI are turned off because they share pins with the switch matrix.
+
+
+## Web UI (recommended)
+
+The web interface runs on the Pi and lets you use a phone or tablet to view the switch
+matrix while you are physically under the playfield -- no laptop needed.
+
+### Captive portal
+
+Both Pis can run as a WiFi access point, SSID **SwitchTester**, with no password. Any URL
+typed in a browser on that network opens the web UI, and the web UI starts automatically on boot.
+
+**Pi Zero 2 W (recommended):** `doas sh deploy/alpine/setup.sh`. The Pi has a single WiFi
+radio, so it is either a client on your home network (for setup and updates) or the
+SwitchTester AP. The mode is chosen at boot by an empty `switchtester-ap` file on the SD
+card's boot partition, or by `doas switchtester-mode ap|client`. See
+[deploy/alpine/README.md](deploy/alpine/README.md).
+
+**Pi 5 (development):** `bash deploy/setup.sh`. WiFi is always the AP, and Ethernet stays on
+your home network for SSH. See [deploy/pi5/README.md](deploy/pi5/README.md).
+
+### Web UI pages
+
+| Page | What it shows | Screenshot |
+|------|---------------|------------|
+| Board picker | Pick the breakout board first | [board-picker.png](docs/screenshots/board-picker.png) |
+| Board games | Games configured for that board | [board-games.png](docs/screenshots/board-games.png) |
+| Game dashboard | Links to each test mode | [game-dashboard.png](docs/screenshots/game-dashboard.png) |
+| Snapshot | Full matrix as a grid, refreshed every second. Column headers are the strobe number and its connector pins; row headers are the return number and its connector pins | [snapshot.png](docs/screenshots/snapshot.png) |
+| Monitor | Live view -- updates in real time as switches open and close | [monitor.png](docs/screenshots/monitor.png) |
+| Diode test | Lists any switches with shorted diodes | [diode-test.png](docs/screenshots/diode-test.png) |
+| List | All switches with number, name, and wire colours | [switch-list.png](docs/screenshots/switch-list.png) |
+
+The screenshots show Medusa on the AS-2518-35 breakout. They were taken on a development
+machine with simulated GPIO: switches 6, 19, 33 and 44 are held closed, and switch 44 has a
+shorted diode. They are not readings from a real machine.
+
 
 ## Connecting to the pinball machine
 
-Unplug the J2 or J3 (depending on which switches you want to test) connector and plug them into the appropriate port on the breakout board. J2 has 15 pins (and in the diagram is closest to teh RPI) and J3 has 16 pins. 
+Unplug the switch harness connectors (J2/J3 for AS-2518-17, CJ3/CJ4 for 6803) and
+plug them into the breakout board. Power the Pi from USB.
 
-THE PINBALL MACHINE DOES NOT NEED TO BE ON FOR THIS. IN FACT I RECOMMEND AGAINST IT.
+**The pinball machine does not need to be on. Connecting while it is on is not recommended.**
 
-Plug the RPI into the USB powersource, let it boot, then SSH into the system. From there, run the below and work through the options to test your switches and diodes.
+For AS-2518-17 and Stern: J2 is 15 pins (playfield), J3 is 16 pins (cabinet).
+For Bally 6803: CJ4 is 15 pins (main), CJ3 is 15 pins (cabinet). Both are required
+because CJ4 pin 6 is the KEY position -- Return I4 is only accessible via CJ3.
 
 
-## Usage
+## CLI usage (alternative)
+
+The command-line interface is useful for advanced operations like pin remapping.
+It requires an SSH session on the Pi.
 
 ```bash
 switch-tester games/mata_hari.json
 
-# Or without installing the entry point
+# Or without the installed entry point
 uv run -m switchtester.cli games/mata_hari.json
 ```
-
 
 ### Commands
 
@@ -74,22 +129,33 @@ uv run -m switchtester.cli games/mata_hari.json
 
 ### Pin remapper
 
-Its strongly recommended that you run through the pin remapper at least once to make sure that your particular breakout board is working as expected and that all the pins go to the right place.  
+Run `r` at least once on a new board to confirm all pins are wired correctly.
 
-The `r` command walks through each strobe and return pin. Connect a jumper wire between the pin under test and any other GPIO pin, then press Enter. The Pi detects which BCM pair is shorted and confirms it matches the expected connector position. On a mismatch it offers to swap the pin assignments, then saves corrections back to the platform file.
+The remapper walks through each strobe and return pin. Connect a jumper wire between
+the pin under test and any other GPIO pin, then press Enter. The Pi detects which BCM
+pair is shorted and confirms it matches the expected connector position. On a mismatch
+it offers to swap the assignments and saves corrections back to the platform JSON.
+
+This is super useful if you've realised you've miswired the breakout board and don't want to redo the whole thing.
+
+### Pin continuity
+
+Another useful way to test the breakoutboard once built before you plug into the pinball machine, this one tells you which two pins are connected, using the connector's names for them (e.g. J3-1). 
 
 ## Adding a game
 
-Create a JSON file in `games/` following the structure of `games/mata_hari.json`. Set `"platform"` to the name of a file in `platforms/`. `num_cols` and `num_rows` are inferred automatically from the switch list, so larger matrices work without code changes.
+Create a JSON file in `games/` following the structure of `games/mata_hari.json`. Set
+`"platform"` to the name of a file in `platforms/`. `num_cols` and `num_rows` are
+inferred automatically from the switch list.
 
 ## Adding a platform
 
-Create a JSON file in `platforms/` with the BCM pin assignments and connector labels for the new board:
+Create a JSON file in `platforms/`:
 
 ```json
 {
-    "platform": "as-6803",
-    "description": "Bally AS-6803 platform",
+    "platform": "my-platform",
+    "description": "...",
     "col_pins": [...],
     "row_pins": [...],
     "strobe_labels": [...],
@@ -97,4 +163,4 @@ Create a JSON file in `platforms/` with the BCM pin assignments and connector la
 }
 ```
 
-Then set `"platform": "as-6803"` in any game JSON that uses it.
+Then set `"platform": "my-platform"` in any game JSON that uses it.

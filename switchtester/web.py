@@ -12,7 +12,7 @@ import os
 import threading
 import time
 
-from flask import Flask, Response, render_template, stream_with_context, url_for
+from flask import Flask, Response, redirect, render_template, stream_with_context, url_for
 
 from .tester import diode_scan, load_game, scan_matrix, setup_gpio
 
@@ -24,7 +24,8 @@ _gpio_lock = threading.Lock()
 _games_dir = "games"
 
 
-def _games_list():
+def _games_list(platform=None):
+    """(slug, name) for each game file, optionally only those for one platform."""
     result = []
     for path in sorted(glob.glob(os.path.join(_games_dir, "*.json"))):
         slug = os.path.splitext(os.path.basename(path))[0]
@@ -32,10 +33,36 @@ def _games_list():
             with open(path) as f:
                 data = json.load(f)
             name = data.get("game", slug)
+            game_platform = data.get("platform", "")
         except (OSError, json.JSONDecodeError):
-            name = slug
-        result.append((slug, name))
+            name, game_platform = slug, ""
+        if platform is None or game_platform == platform:
+            result.append((slug, name))
     return result
+
+
+def _platforms_dir():
+    # Same location load_game() resolves: <games_dir>/../platforms
+    return os.path.normpath(os.path.join(_games_dir, "..", "platforms"))
+
+
+def _platforms_list():
+    """(slug, name, description, game_count) for each platform file."""
+    result = []
+    for path in sorted(glob.glob(os.path.join(_platforms_dir(), "*.json"))):
+        slug = os.path.splitext(os.path.basename(path))[0]
+        try:
+            with open(path) as f:
+                data = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            data = {}
+        result.append((
+            slug,
+            data.get("name", slug),
+            data.get("description", ""),
+            len(_games_list(slug)),
+        ))
+    return sorted(result, key=lambda b: b[1].lower())
 
 
 def _load_game_if_needed(slug: str) -> dict:
@@ -51,7 +78,29 @@ def _load_game_if_needed(slug: str) -> dict:
 
 @app.route("/")
 def index():
-    return render_template("index.html", games=_games_list())
+    return render_template("index.html", boards=_platforms_list())
+
+
+@app.route("/board/<platform>")
+def board_games(platform):
+    boards = {slug: name for slug, name, _desc, _n in _platforms_list()}
+    if platform not in boards:
+        return render_template("index.html", boards=_platforms_list()), 404
+    return render_template(
+        "board.html",
+        platform=platform,
+        board_name=boards[platform],
+        games=_games_list(platform),
+    )
+
+
+@app.errorhandler(404)
+def captive_redirect(_err):
+    # Captive portal: OS connectivity probes (Android /generate_204, iOS
+    # /hotspot-detect.html, Windows /connecttest.txt, ...) arrive here via
+    # DNS hijack + DNAT. Any non-success reply makes the OS show its sign-in
+    # sheet; redirecting lands that sheet on the game list.
+    return redirect(url_for("index"), code=302)
 
 
 @app.route("/game/<slug>")
@@ -85,14 +134,25 @@ def snapshot(slug):
     with _gpio_lock:
         game = _load_game_if_needed(slug)
         closed = scan_matrix(game)
+    def _label(labels, i):
+        return labels[i] if i < len(labels) else ""
+
+    strobes = [
+        {"num": f"ST{c}", "conn": _label(game.get("strobe_labels", []), c)}
+        for c in range(game["num_cols"])
+    ]
     grid = []
     for r in range(game["num_rows"]):
         row_cells = []
         for c in range(game["num_cols"]):
             sw_num, name = game["switch_map"].get((c, r), (0, "?"))
             row_cells.append({"num": sw_num, "name": name, "closed": (c, r) in closed})
-        grid.append(row_cells)
-    return render_template("snapshot.html", game=game, slug=slug, grid=grid)
+        grid.append({
+            "num": f"I{r}",
+            "conn": _label(game.get("return_labels", []), r),
+            "cells": row_cells,
+        })
+    return render_template("snapshot.html", game=game, slug=slug, grid=grid, strobes=strobes)
 
 
 @app.route("/game/<slug>/diode")

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ board_name }}{% endblock %}
+{% block nav_title %}{{ board_name }}{% endblock %}
+{% block nav_links %}<a href="/">Boards</a>{% endblock %}
+
+{% block content %}
+<h1>Select Game</h1>
+{% if games %}
+  {% for slug, name in games %}
+  <a href="/game/{{ slug }}" class="btn">
+    {{ name }}
+    <span class="sub">{{ slug }}.json</span>
+  </a>
+  {% endfor %}
+{% else %}
+  <p style="color:#888">No games configured for this board.</p>
+{% endif %}
+{% endblock %}
