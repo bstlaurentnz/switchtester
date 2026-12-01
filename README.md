@@ -9,8 +9,17 @@ Supported platforms:
 | Platform | Matrix | Games |
 |----------|--------|-------|
 | Bally AS-2518-17 | 5x8 | Mata Hari (1978) |
-| Stern M100 / M200 | 5x8 | (same board as AS-2518-17) |
+| Bally AS-2518-35 | 5x8 on J2/J3, plus Strobe 5 on J4-8 (6x8) | Medusa (1981) |
+| Stern M100 / M200 | 5x8 | Meteor (same board as AS-2518-17) |
 | Bally 6803 | 6x8 | Atlantis (1989) |
+
+**AS-2518-35 compatibility (assumed):** the -35 is treated as a superset of the -17. Strobes
+0-4 and returns I0-I7 are on the same J2/J3 pins. This is based on the -35 running -17 games
+([Action Pinball](https://actionpinball.com/tech/ballyrom.php)). Some -35 games also use a
+6th strobe on MPU connector **J4-8**. The Medusa tech chart puts switches 41-48 there: the
+movable flipper end-of-stroke switch and the 7-bank drop targets. The **AS-2518-35 breakout**
+handles all of these: J2/J3 for every -17, -35 and Stern M100/M200 game, plus a lead from Pi
+header pin 18 (BCM 24) to J4-8 for Strobe 5. This has not yet been tested on a -35 machine.
 
 
 ## Hardware
@@ -22,8 +31,8 @@ completely powered off.
 GPIO pin assignments and connector positions for each platform are defined in
 `platforms/*.json`. See the wiring documents for board layout:
 
-- AS-2518-17 / Stern M100 / M200 breakout **v2** (current): [wiring-as-2518-17-stern-m100-m200.md](wiring-as-2518-17-stern-m100-m200.md)
-- AS-2518-17 / Stern M100 / M200 breakout **v1** (original, even header row only): [wiring-as-2518-17-v1.md](wiring-as-2518-17-v1.md)
+- **AS-2518-35 breakout** (current; also AS-2518-17 and Stern M100 / M200): [wiring-as-2518-35.md](wiring-as-2518-35.md)
+- AS-2518-17 breakout **v1** (original, even header row only, no Strobe 5): [wiring-as-2518-17-v1.md](wiring-as-2518-17-v1.md)
 - Bally 6803 breakout: [wiring-bally-6803.md](wiring-bally-6803.md)
 
 
@@ -66,12 +75,19 @@ your home network for SSH. See [deploy/pi5/README.md](deploy/pi5/README.md).
 
 ### Web UI pages
 
-| Page | What it shows |
-|------|---------------|
-| List | All switches with number, name, and wire colours |
-| Snapshot | One-shot read of the full matrix as a grid, which refreshes every second|
-| Diode test | Lists any switches with shorted diodes |
-| Monitor | Live view -- updates in real time as switches open and close |
+| Page | What it shows | Screenshot |
+|------|---------------|------------|
+| Board picker | Pick the breakout board first | [board-picker.png](docs/screenshots/board-picker.png) |
+| Board games | Games configured for that board | [board-games.png](docs/screenshots/board-games.png) |
+| Game dashboard | Links to each test mode | [game-dashboard.png](docs/screenshots/game-dashboard.png) |
+| Snapshot | One-shot read of the full matrix as a grid, which refreshes every second | [snapshot.png](docs/screenshots/snapshot.png) |
+| Monitor | Live view -- updates in real time as switches open and close | [monitor.png](docs/screenshots/monitor.png) |
+| Diode test | Lists any switches with shorted diodes | [diode-test.png](docs/screenshots/diode-test.png) |
+| List | All switches with number, name, and wire colours | [switch-list.png](docs/screenshots/switch-list.png) |
+
+The screenshots show Medusa on the AS-2518-35 breakout. They were taken on a development
+machine with simulated GPIO: switches 6, 19, 33 and 44 are held closed, and switch 44 has a
+shorted diode. They are not readings from a real machine.
 
 
 ## Connecting to the pinball machine
