@@ -307,3 +307,7 @@ def main():
     finally:
         GPIO.cleanup()
         print("\nGPIO cleaned up. Done.")
+
+
+if __name__ == "__main__":
+    main()
