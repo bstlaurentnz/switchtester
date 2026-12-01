@@ -80,7 +80,7 @@ your home network for SSH. See [deploy/pi5/README.md](deploy/pi5/README.md).
 | Board picker | Pick the breakout board first | [board-picker.png](docs/screenshots/board-picker.png) |
 | Board games | Games configured for that board | [board-games.png](docs/screenshots/board-games.png) |
 | Game dashboard | Links to each test mode | [game-dashboard.png](docs/screenshots/game-dashboard.png) |
-| Snapshot | One-shot read of the full matrix as a grid, which refreshes every second | [snapshot.png](docs/screenshots/snapshot.png) |
+| Snapshot | Full matrix as a grid, refreshed every second. Column headers are the strobe number and its connector pins; row headers are the return number and its connector pins | [snapshot.png](docs/screenshots/snapshot.png) |
 | Monitor | Live view -- updates in real time as switches open and close | [monitor.png](docs/screenshots/monitor.png) |
 | Diode test | Lists any switches with shorted diodes | [diode-test.png](docs/screenshots/diode-test.png) |
 | List | All switches with number, name, and wire colours | [switch-list.png](docs/screenshots/switch-list.png) |

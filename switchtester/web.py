@@ -134,14 +134,25 @@ def snapshot(slug):
     with _gpio_lock:
         game = _load_game_if_needed(slug)
         closed = scan_matrix(game)
+    def _label(labels, i):
+        return labels[i] if i < len(labels) else ""
+
+    strobes = [
+        {"num": f"ST{c}", "conn": _label(game.get("strobe_labels", []), c)}
+        for c in range(game["num_cols"])
+    ]
     grid = []
     for r in range(game["num_rows"]):
         row_cells = []
         for c in range(game["num_cols"]):
             sw_num, name = game["switch_map"].get((c, r), (0, "?"))
             row_cells.append({"num": sw_num, "name": name, "closed": (c, r) in closed})
-        grid.append(row_cells)
-    return render_template("snapshot.html", game=game, slug=slug, grid=grid)
+        grid.append({
+            "num": f"I{r}",
+            "conn": _label(game.get("return_labels", []), r),
+            "cells": row_cells,
+        })
+    return render_template("snapshot.html", game=game, slug=slug, grid=grid, strobes=strobes)
 
 
 @app.route("/game/<slug>/diode")

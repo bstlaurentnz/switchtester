@@ -83,6 +83,8 @@ importable by both `cli.py` and `web.py` without pulling in either frontend.
     "strobe_wires": {int: str},    # col index -> wire colour string
     "return_wires": {int: str},    # row index -> wire colour string
     "switch_map": {(col, row): (sw_num, name)},
+    "strobe_labels": [str],        # connector position per strobe, e.g. "J2-1/J3-2"
+    "return_labels": [str],        # connector position per return, e.g. "J2-8/J3-9"
 }
 ```
 
@@ -107,7 +109,7 @@ Flask app in `web.py`, served on port 5000. Routes:
 | `/board/<platform>` | Game selection -- games whose `platform` matches |
 | `/game/<slug>` | Dashboard for a game (links to all test modes) |
 | `/game/<slug>/list` | All switches with switch number, name, and wire colours |
-| `/game/<slug>/snapshot` | One-shot matrix read shown as a grid |
+| `/game/<slug>/snapshot` | Matrix read shown as a grid, with strobe (ST) / return (I) numbers and connector positions as headers |
 | `/game/<slug>/diode` | Diode test -- lists switches with shorted diodes |
 | `/game/<slug>/monitor` | Live monitor via server-sent events (SSE), 50 ms poll |
 
