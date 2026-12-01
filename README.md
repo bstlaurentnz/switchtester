@@ -157,3 +157,30 @@ Create a JSON file in `platforms/`:
 ```
 
 Then set `"platform": "my-platform"` in any game JSON that uses it.
+
+
+## The use of AI in making this tool
+
+Claude Code was used in the making of the code for this tool. The breakout board designs were human made (and it shows!) as was the initial dev environment and data entry. 
+
+With further advances in AI since this project has started, the output has been more reliable. In particular, loading tech charts in to generate game definitions is now recommended via AI if you can.
+
+## Disclaimer
+
+This project is provided "as is", without warranty of any kind, express or implied.
+
+You use it entirely at your own risk.
+
+This tool connects directly to the wiring of pinball machines and to the GPIO pins of a Raspberry Pi. Incorrect wiring, a mis-wired breakout board, connecting while the machine is powered, or errors in the software or documentation can damage the pinball machine, its boards, the Raspberry Pi or other equipment, and can cause electric shock or fire. Pinball machines contain high voltages, including mains voltage and display supplies above 100 V, even when parts of the machine appear to be off.
+
+The pin maps, wiring diagrams and game definitions in this repository are compiled from schematics, tech charts and hands-on testing. They may contain errors. Some are marked as untested. 
+
+Always power the machine off and unplug it from the mains before connecting or disconnecting the switch tester.
+
+
+## License
+
+Released under the [MIT License](LICENSE). You may use, copy, modify and distribute this
+project, including commercially and in closed-source work, provided the copyright notice
+and licence text are kept. The licence includes the same "as is", no-liability terms as
+the disclaimer above, and it covers the code, documentation and wiring diagrams in this repository.
