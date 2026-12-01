@@ -109,7 +109,7 @@ Flask app in `web.py`, served on port 5000. Routes:
 | `/board/<platform>` | Game selection -- games whose `platform` matches |
 | `/game/<slug>` | Dashboard for a game (links to all test modes) |
 | `/game/<slug>/list` | All switches with switch number, name, and wire colours |
-| `/game/<slug>/snapshot` | Matrix read shown as a grid, with strobe (ST) / return (I) numbers and connector positions as headers |
+| `/game/<slug>/snapshot` | Matrix read shown as a grid, with strobe (ST) / return (I) numbers and connector positions as headers. Tap a switch to mark it tested; marks live in browser localStorage (key `switchtester:tested:<slug>`), per device |
 | `/game/<slug>/diode` | Diode test -- lists switches with shorted diodes |
 | `/game/<slug>/monitor` | Live monitor via server-sent events (SSE), 50 ms poll |
 

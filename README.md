@@ -60,14 +60,14 @@ matrix while you are physically under the playfield -- no laptop needed.
 | Board picker | Pick the breakout board first | [board-picker.png](docs/screenshots/board-picker.png) |
 | Board games | Games configured for that board | [board-games.png](docs/screenshots/board-games.png) |
 | Game dashboard | Links to each test mode | [game-dashboard.png](docs/screenshots/game-dashboard.png) |
-| Snapshot | Full matrix as a grid, refreshed every second. Column headers are the strobe number and its connector pins; row headers are the return number and its connector pins | [snapshot.png](docs/screenshots/snapshot.png) |
+| Snapshot | Full matrix as a grid, refreshed every second. Column headers are the strobe number and its connector pins; row headers are the return number and its connector pins. Tap a switch to mark it tested (big green check); marks are saved in the browser per game until **Reset checks** | [snapshot.png](docs/screenshots/snapshot.png) |
 | Monitor | Live view -- updates in real time as switches open and close | [monitor.png](docs/screenshots/monitor.png) |
 | Diode test | Lists any switches with shorted diodes | [diode-test.png](docs/screenshots/diode-test.png) |
 | List | All switches with number, name, and wire colours | [switch-list.png](docs/screenshots/switch-list.png) |
 
 The screenshots show Medusa on the AS-2518-35 breakout. They were taken on a development
 machine with simulated GPIO: switches 6, 19, 33 and 44 are held closed, and switch 44 has a
-shorted diode. They are not readings from a real machine.
+shorted diode. The snapshot also shows eight switches marked as tested. They are not readings from a real machine.
 
 ### Captive portal
 
