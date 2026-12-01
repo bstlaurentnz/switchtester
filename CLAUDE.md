@@ -10,11 +10,18 @@ Game-specific switch definitions are loaded from JSON files.
 
 Supported platforms:
 - **Bally AS-2518-17** -- 5x8 matrix, J2 (15-pin) + J3 (16-pin) Molex KK connectors
+- **Bally AS-2518-35** -- assumed superset of the -17 (untested on hardware): same 5x8 on J2/J3,
+  plus Strobe 5 on MPU connector J4-8 used by some games (Medusa: switches 41-48).
 - **Stern M100 / M200** -- functionally identical to AS-2518-17; uses the same breakout board
-  and the same platform JSON (stern-m200.json mirrors as-2518-17.json pin for pin)
+
+Breakout boards (platform files):
+- **AS-2518-35 breakout** (`as-2518-35`, current) -- J2/J3 plus Strobe 5 on BCM 24 -> J4-8. Serves
+  -17, -35 and Stern M100/M200 games; 5x8 games simply leave Strobe 5 unused.
+  `stern-m200.json` has the same pins for Strobes 0-4 and the returns.
+- **AS-2518-17 breakout v1** (`as-2518-17`, original) -- even header row only, no Strobe 5.
 - **Bally 6803** -- 6x8 matrix, CJ3 (15-pin) + CJ4 (15-pin) Molex KK connectors
 
-Supported games: Mata Hari (1978), Atlantis (1989). Adding a game requires only a JSON file.
+Supported games: Mata Hari (1978), Medusa (1981, AS-2518-35), Atlantis (1989). Adding a game requires only a JSON file.
 
 Supported hosts (recommend the Zero 2 W first in all user-facing docs; the Pi 5 is the development platform):
 - **Raspberry Pi Zero 2 W / Alpine Linux armv7 (sys mode)** -- RECOMMENDED for field use. RPi.GPIO via
@@ -162,10 +169,10 @@ J2 is a 15-pin 0.100" Molex KK (playfield switches). Pin 6 is KEY.
 J3 is a 16-pin 0.100" Molex KK (cabinet switches). Pin 4 is KEY.
 No ground connection to the game is needed.
 
-Strobes 0-1 reach both J2 and J3. Strobes 2-4 are J2 only.
+Strobes 0-1 reach both J2 and J3. Strobes 2-4 are J2 only. Strobe 5 (AS-2518-35 only) is on J4-8.
 
-Two breakout boards exist. The table below is **v2** (current). **v1** uses only the even
-header row (Strobe 3 = BCM 24, Returns I3/I4/I6 = BCM 1/20/21) -- see
+Two breakout boards exist. The table below is the **AS-2518-35 breakout** (current). **v1** uses only
+the even header row (Strobe 3 = BCM 24, Returns I3/I4/I6 = BCM 1/20/21, no Strobe 5) -- see
 [wiring-as-2518-17-v1.md](wiring-as-2518-17-v1.md).
 
 | Function  | BCM | Phys | J2    | J3    |
@@ -175,6 +182,7 @@ header row (Strobe 3 = BCM 24, Returns I3/I4/I6 = BCM 1/20/21) -- see
 | Strobe 2  | 18  | 12   | J2-3  | --    |
 | Strobe 3  | 27  | 13*  | J2-4  | --    |
 | Strobe 4  | 23  | 16   | J2-5  | --    |
+| Strobe 5  | 24  | 18   | --    | J4-8 (-35 only) |
 | Return I0 | 25  | 22   | J2-8  | J3-9  |
 | Return I1 | 8   | 24   | J2-9  | J3-10 |
 | Return I2 | 7   | 26   | J2-10 | J3-11 |
@@ -186,10 +194,20 @@ header row (Strobe 3 = BCM 24, Returns I3/I4/I6 = BCM 1/20/21) -- see
 
 \* Odd-side physical header pins (BCM 27, 5, 6, 19).
 
-v2: [wiring-as-2518-17-stern-m100-m200.md](wiring-as-2518-17-stern-m100-m200.md) and
-[switchtester-wiring-17.svg](switchtester-wiring-17.svg).
+AS-2518-35 breakout: [wiring-as-2518-35.md](wiring-as-2518-35.md) and
+[switchtester-wiring-35.svg](switchtester-wiring-35.svg).
 v1: [wiring-as-2518-17-v1.md](wiring-as-2518-17-v1.md) and
 [switchtester-wiring-17-v1.svg](switchtester-wiring-17-v1.svg).
+
+
+### Bally AS-2518-35
+
+Assumed superset of the AS-2518-17 (not yet verified on a machine). J2/J3 carry strobes 0-4
+and returns I0-I7 on the same pins as the -17. Some games add **Strobe 5 on J4-8**: the
+Medusa tech chart lists it as A4J4-8, wire Orn-Blu (72), and uses it for switches 41-48.
+
+The AS-2518-35 breakout (`platforms/as-2518-35.json`, table above) carries Strobe 5 on BCM 24
+(header pin 18) to J4-8. Games that do not use Strobe 5 just leave it unused.
 
 
 ### Bally 6803
