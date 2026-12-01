@@ -1,8 +1,7 @@
 # Switch Tester
 
 Raspberry Pi tool for testing the switch matrix on Bally and Stern solid-state pinball
-machines. Connects directly to the playfield switch harness, bypassing the MPU, to test
-switches, diodes, and wiring continuity. The machine does not need to be powered on.
+machines. Connects your RPI directly to the playfield switch harness, bypassing the MPU, to test switches, diodes, and wiring continuity. The machine SHOULD NOT be powered on.
 
 Supported platforms:
 
@@ -13,13 +12,10 @@ Supported platforms:
 | Stern M100 / M200 | 5x8 | Meteor (same board as AS-2518-17) |
 | Bally 6803 | 6x8 | Atlantis (1989) |
 
-**AS-2518-35 compatibility (assumed):** the -35 is treated as a superset of the -17. Strobes
-0-4 and returns I0-I7 are on the same J2/J3 pins. This is based on the -35 running -17 games
-([Action Pinball](https://actionpinball.com/tech/ballyrom.php)). Some -35 games also use a
-6th strobe on MPU connector **J4-8**. The Medusa tech chart puts switches 41-48 there: the
-movable flipper end-of-stroke switch and the 7-bank drop targets. The **AS-2518-35 breakout**
-handles all of these: J2/J3 for every -17, -35 and Stern M100/M200 game, plus a lead from Pi
-header pin 18 (BCM 24) to J4-8 for Strobe 5. This has not yet been tested on a -35 machine.
+**AS-2518-35 compatibility (assumed): the -35 is treated as a superset of the -17. Strobes
+0-4 and returns I0-I7 are on the same J2/J3 pins. Some -35 games also use a
+6th strobe on MPU connector **J4-8**.  Centaur, Fathom, Medusa and Spectrum at least as far as I know had this extra stobe and thus need an extra connector on the breakout board.
+ This has not yet been tested on a -35 machine.
 
 
 ## Hardware
@@ -31,8 +27,8 @@ completely powered off.
 GPIO pin assignments and connector positions for each platform are defined in
 `platforms/*.json`. See the wiring documents for board layout:
 
-- **AS-2518-35 breakout** (current; also AS-2518-17 and Stern M100 / M200): [wiring-as-2518-35.md](wiring-as-2518-35.md)
 - AS-2518-17 breakout **v1** (original, even header row only, no Strobe 5): [wiring-as-2518-17-v1.md](wiring-as-2518-17-v1.md)
+- AS-2518-35 breakout (current; also AS-2518-17 and Stern M100 / M200): [wiring-as-2518-35.md](wiring-as-2518-35.md) 
 - Bally 6803 breakout: [wiring-bally-6803.md](wiring-bally-6803.md)
 
 
@@ -59,22 +55,6 @@ Zero 2 W, the UART and SPI are turned off because they share pins with the switc
 The web interface runs on the Pi and lets you use a phone or tablet to view the switch
 matrix while you are physically under the playfield -- no laptop needed.
 
-### Captive portal
-
-Both Pis can run as a WiFi access point, SSID **SwitchTester**, with no password. Any URL
-typed in a browser on that network opens the web UI, and the web UI starts automatically on boot.
-
-**Pi Zero 2 W (recommended):** `doas sh deploy/alpine/setup.sh`. The Pi has a single WiFi
-radio, so it is either a client on your home network (for setup and updates) or the
-SwitchTester AP. The mode is chosen at boot by an empty `switchtester-ap` file on the SD
-card's boot partition, or by `doas switchtester-mode ap|client`. See
-[deploy/alpine/README.md](deploy/alpine/README.md).
-
-**Pi 5 (development):** `bash deploy/setup.sh`. WiFi is always the AP, and Ethernet stays on
-your home network for SSH. See [deploy/pi5/README.md](deploy/pi5/README.md).
-
-### Web UI pages
-
 | Page | What it shows | Screenshot |
 |------|---------------|------------|
 | Board picker | Pick the breakout board first | [board-picker.png](docs/screenshots/board-picker.png) |
@@ -89,6 +69,19 @@ The screenshots show Medusa on the AS-2518-35 breakout. They were taken on a dev
 machine with simulated GPIO: switches 6, 19, 33 and 44 are held closed, and switch 44 has a
 shorted diode. They are not readings from a real machine.
 
+### Captive portal
+
+Both Pis can run as a WiFi access point, SSID **SwitchTester**, with no password. Any URL
+typed in a browser on that network opens the web UI, and the web UI starts automatically on boot.
+
+**Pi Zero 2 W (recommended):** `doas sh deploy/alpine/setup.sh`. The Pi has a single WiFi
+radio, so it is either a client on your home network (for setup and updates) or the
+SwitchTester AP. The mode is chosen at boot by an empty `switchtester-ap` file on the SD
+card's boot partition, or by `doas switchtester-mode ap|client`. See
+[deploy/alpine/README.md](deploy/alpine/README.md).
+
+**Pi 5 (development):** `bash deploy/setup.sh`. WiFi is always the AP, and Ethernet stays on
+your home network for SSH. See [deploy/pi5/README.md](deploy/pi5/README.md).
 
 ## Connecting to the pinball machine
 
