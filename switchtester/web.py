@@ -229,3 +229,7 @@ def main():
     _games_dir = args.games_dir
     print(f"Switch tester web UI -- http://0.0.0.0:{args.port}")
     app.run(host=args.host, port=args.port, debug=False, use_reloader=False)
+
+
+if __name__ == "__main__":
+    main()

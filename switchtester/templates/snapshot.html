@@ -13,6 +13,19 @@
   .snap .hdr-num  { font-size:0.8rem; color:#aaa; }
   .snap .hdr-conn { font-size:0.65rem; line-height:1.2; }
   .snap th.row-hdr { text-align:right; }
+  /* Tap-to-mark "tested" overlay */
+  .snap td.sw { position:relative; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; }
+  .snap td.tested::after {
+    content:"\2713"; position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:2.6rem; font-weight:700; color:#3fd13f;
+    background:rgba(8,40,8,0.6); border-radius:4px; text-shadow:0 0 4px #000;
+  }
+  .tested-bar { display:flex; align-items:center; gap:0.75rem; margin-top:0.5rem; font-size:0.85rem; color:#aaa; }
+  .tested-bar button {
+    font:inherit; color:#7eb8f7; background:#242424; border:1px solid #383838;
+    border-radius:6px; padding:0.3rem 0.7rem; cursor:pointer;
+  }
 </style>
 {% endblock %}
 
@@ -22,7 +35,11 @@
 
 {% block content %}
 <h1>Snapshot</h1>
-<h2>Refreshes every second. Closed switches are highlighted.</h2>
+<h2>Refreshes every second. Closed switches are highlighted. Tap a switch to mark it tested.</h2>
+<div class="tested-bar">
+  <span id="tested-count"></span>
+  <button type="button" id="tested-reset">Reset checks</button>
+</div>
 <div style="overflow-x:auto;margin-top:0.75rem">
   <table class="snap" style="width:auto;border-collapse:separate;border-spacing:3px">
     <tr>
@@ -38,7 +55,9 @@
       <th class="row-hdr hdr-num">{{ row.num }}</th>
       <th class="row-hdr hdr-conn">{{ conn(row.conn) }}</th>
       {% for cell in row.cells %}
-      <td class="{{ 'sw-closed' if cell.closed else 'sw-open' }}">
+      {% set markable = cell.num and cell.name != "Not Used" %}
+      <td class="{{ 'sw-closed' if cell.closed else 'sw-open' }}{{ ' sw' if markable }}"
+          {%- if markable %} data-sw="{{ cell.num }}" title="Tap to mark SW{{ cell.num }} tested"{% endif %}>
         SW{{ cell.num }}<br>
         <span class="sw-name">{{ cell.name[:14] }}</span>
       </td>
@@ -47,4 +66,44 @@
     {% endfor %}
   </table>
 </div>
+<script>
+// Tested marks are kept in this browser's localStorage, per game, so they
+// survive the once-a-second page reload. They are not shared between devices.
+(function () {
+  var KEY = "switchtester:tested:" + {{ slug|tojson }};
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
+  }
+  function save(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* storage unavailable */ }
+  }
+  var tested = new Set(load());
+  var cells = document.querySelectorAll("td.sw[data-sw]");
+  function render() {
+    var n = 0;
+    cells.forEach(function (td) {
+      var on = tested.has(td.dataset.sw);
+      td.classList.toggle("tested", on);
+      if (on) n++;
+    });
+    document.getElementById("tested-count").textContent = n + " / " + cells.length + " tested";
+  }
+  cells.forEach(function (td) {
+    td.addEventListener("click", function () {
+      var k = td.dataset.sw;
+      if (tested.has(k)) { tested.delete(k); } else { tested.add(k); }
+      save(Array.from(tested));
+      render();
+    });
+  });
+  document.getElementById("tested-reset").addEventListener("click", function () {
+    if (confirm("Clear all tested marks for this game?")) {
+      tested.clear();
+      save([]);
+      render();
+    }
+  });
+  render();
+})();
+</script>
 {% endblock %}

@@ -42,14 +42,23 @@ apk add --no-progress \
     git python3 python3-dev build-base linux-headers \
     wpa_supplicant hostapd dnsmasq iptables linux-firmware-brcm
 
+# uv must be on the default PATH for every user (root and the service user),
+# so install it system-wide rather than into a per-user ~/.local/bin.
 if ! command -v uv >/dev/null 2>&1; then
     if ! apk add --no-progress uv; then
-        echo "uv not in apk repos, installing for $SERVICE_USER via astral.sh installer"
+        echo "uv not in apk repos, installing to /usr/local/bin via astral.sh installer"
         apk add --no-progress curl
-        su "$SERVICE_USER" -c "curl -LsSf https://astral.sh/uv/install.sh | sh"
+        mkdir -p /usr/local/bin
+        curl -LsSf https://astral.sh/uv/install.sh \
+            | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
     fi
 fi
-UV=$(command -v uv || echo "$(eval echo "~$SERVICE_USER")/.local/bin/uv")
+UV=$(command -v uv || true)
+if [ -z "$UV" ]; then
+    echo "ERROR: uv not found after install (expected /usr/local/bin/uv)" >&2
+    exit 1
+fi
+echo "uv: $UV ($("$UV" --version))"
 
 # ---------- Python deps (as service user) ----------
 echo "== uv sync"

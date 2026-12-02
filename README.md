@@ -1,8 +1,7 @@
 # Switch Tester
 
 Raspberry Pi tool for testing the switch matrix on Bally and Stern solid-state pinball
-machines. Connects directly to the playfield switch harness, bypassing the MPU, to test
-switches, diodes, and wiring continuity. The machine does not need to be powered on.
+machines. Connects your RPI directly to the playfield switch harness, bypassing the MPU, to test switches, diodes, and wiring continuity. The machine SHOULD NOT be powered on.
 
 Supported platforms:
 
@@ -13,13 +12,10 @@ Supported platforms:
 | Stern M100 / M200 | 5x8 | Meteor (same board as AS-2518-17) |
 | Bally 6803 | 6x8 | Atlantis (1989) |
 
-**AS-2518-35 compatibility (assumed):** the -35 is treated as a superset of the -17. Strobes
-0-4 and returns I0-I7 are on the same J2/J3 pins. This is based on the -35 running -17 games
-([Action Pinball](https://actionpinball.com/tech/ballyrom.php)). Some -35 games also use a
-6th strobe on MPU connector **J4-8**. The Medusa tech chart puts switches 41-48 there: the
-movable flipper end-of-stroke switch and the 7-bank drop targets. The **AS-2518-35 breakout**
-handles all of these: J2/J3 for every -17, -35 and Stern M100/M200 game, plus a lead from Pi
-header pin 18 (BCM 24) to J4-8 for Strobe 5. This has not yet been tested on a -35 machine.
+**AS-2518-35 compatibility (assumed): the -35 is treated as a superset of the -17. Strobes
+0-4 and returns I0-I7 are on the same J2/J3 pins. Some -35 games also use a
+6th strobe on MPU connector **J4-8**.  Centaur, Fathom, Medusa and Spectrum at least as far as I know had this extra stobe and thus need an extra connector on the breakout board.
+ This has not yet been tested on a -35 machine.
 
 
 ## Hardware
@@ -31,8 +27,8 @@ completely powered off.
 GPIO pin assignments and connector positions for each platform are defined in
 `platforms/*.json`. See the wiring documents for board layout:
 
-- **AS-2518-35 breakout** (current; also AS-2518-17 and Stern M100 / M200): [wiring-as-2518-35.md](wiring-as-2518-35.md)
 - AS-2518-17 breakout **v1** (original, even header row only, no Strobe 5): [wiring-as-2518-17-v1.md](wiring-as-2518-17-v1.md)
+- AS-2518-35 breakout (current; also AS-2518-17 and Stern M100 / M200): [wiring-as-2518-35.md](wiring-as-2518-35.md) 
 - Bally 6803 breakout: [wiring-bally-6803.md](wiring-bally-6803.md)
 
 
@@ -59,6 +55,20 @@ Zero 2 W, the UART and SPI are turned off because they share pins with the switc
 The web interface runs on the Pi and lets you use a phone or tablet to view the switch
 matrix while you are physically under the playfield -- no laptop needed.
 
+| Page | What it shows | Screenshot |
+|------|---------------|------------|
+| Board picker | Pick the breakout board first | [board-picker.png](docs/screenshots/board-picker.png) |
+| Board games | Games configured for that board | [board-games.png](docs/screenshots/board-games.png) |
+| Game dashboard | Links to each test mode | [game-dashboard.png](docs/screenshots/game-dashboard.png) |
+| Snapshot | Full matrix as a grid, refreshed every second. Column headers are the strobe number and its connector pins; row headers are the return number and its connector pins. Tap a switch to mark it tested (big green check); marks are saved in the browser per game until **Reset checks** | [snapshot.png](docs/screenshots/snapshot.png) |
+| Monitor | Live view -- updates in real time as switches open and close | [monitor.png](docs/screenshots/monitor.png) |
+| Diode test | Lists any switches with shorted diodes | [diode-test.png](docs/screenshots/diode-test.png) |
+| List | All switches with number, name, and wire colours | [switch-list.png](docs/screenshots/switch-list.png) |
+
+The screenshots show Medusa on the AS-2518-35 breakout. They were taken on a development
+machine with simulated GPIO: switches 6, 19, 33 and 44 are held closed, and switch 44 has a
+shorted diode. The snapshot also shows eight switches marked as tested. They are not readings from a real machine.
+
 ### Captive portal
 
 Both Pis can run as a WiFi access point, SSID **SwitchTester**, with no password. Any URL
@@ -72,23 +82,6 @@ card's boot partition, or by `doas switchtester-mode ap|client`. See
 
 **Pi 5 (development):** `bash deploy/setup.sh`. WiFi is always the AP, and Ethernet stays on
 your home network for SSH. See [deploy/pi5/README.md](deploy/pi5/README.md).
-
-### Web UI pages
-
-| Page | What it shows | Screenshot |
-|------|---------------|------------|
-| Board picker | Pick the breakout board first | [board-picker.png](docs/screenshots/board-picker.png) |
-| Board games | Games configured for that board | [board-games.png](docs/screenshots/board-games.png) |
-| Game dashboard | Links to each test mode | [game-dashboard.png](docs/screenshots/game-dashboard.png) |
-| Snapshot | Full matrix as a grid, refreshed every second. Column headers are the strobe number and its connector pins; row headers are the return number and its connector pins | [snapshot.png](docs/screenshots/snapshot.png) |
-| Monitor | Live view -- updates in real time as switches open and close | [monitor.png](docs/screenshots/monitor.png) |
-| Diode test | Lists any switches with shorted diodes | [diode-test.png](docs/screenshots/diode-test.png) |
-| List | All switches with number, name, and wire colours | [switch-list.png](docs/screenshots/switch-list.png) |
-
-The screenshots show Medusa on the AS-2518-35 breakout. They were taken on a development
-machine with simulated GPIO: switches 6, 19, 33 and 44 are held closed, and switch 44 has a
-shorted diode. They are not readings from a real machine.
-
 
 ## Connecting to the pinball machine
 
@@ -164,3 +157,30 @@ Create a JSON file in `platforms/`:
 ```
 
 Then set `"platform": "my-platform"` in any game JSON that uses it.
+
+
+## The use of AI in making this tool
+
+Claude Code was used in the making of the code for this tool. The breakout board designs were human made (and it shows!) as was the initial dev environment and data entry. 
+
+With further advances in AI since this project has started, the output has been more reliable. In particular, loading tech charts in to generate game definitions is now recommended via AI if you can.
+
+## Disclaimer
+
+This project is provided "as is", without warranty of any kind, express or implied.
+
+You use it entirely at your own risk.
+
+This tool connects directly to the wiring of pinball machines and to the GPIO pins of a Raspberry Pi. Incorrect wiring, a mis-wired breakout board, connecting while the machine is powered, or errors in the software or documentation can damage the pinball machine, its boards, the Raspberry Pi or other equipment, and can cause electric shock or fire. Pinball machines contain high voltages, including mains voltage and display supplies above 100 V, even when parts of the machine appear to be off.
+
+The pin maps, wiring diagrams and game definitions in this repository are compiled from schematics, tech charts and hands-on testing. They may contain errors. Some are marked as untested. 
+
+Always power the machine off and unplug it from the mains before connecting or disconnecting the switch tester.
+
+
+## License
+
+Released under the [MIT License](LICENSE). You may use, copy, modify and distribute this
+project, including commercially and in closed-source work, provided the copyright notice
+and licence text are kept. The licence includes the same "as is", no-liability terms as
+the disclaimer above, and it covers the code, documentation and wiring diagrams in this repository.

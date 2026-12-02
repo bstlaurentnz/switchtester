@@ -179,7 +179,8 @@ doas reboot
 `setup.sh` does the following:
 
 - Installs the packages: python3, build tools for RPi.GPIO, wpa_supplicant, hostapd, dnsmasq, iptables, and uv.
-- Runs `uv sync` as `switchtester`.
+- Installs `uv` to `/usr/local/bin` (on the default PATH for every user), then runs `uv sync` as `switchtester`.
+  Older installs put `uv` in `~switchtester/.local/bin`; re-running `setup.sh` adds the system-wide copy.
 - Adds `switchtester` to group `gpio` and sets `/dev/gpiomem` to `root:gpio 0660`.
 - Installs `usercfg.txt` on the FAT partition (`enable_uart=0`, `dtparam=spi=off`) and
   removes any serial console from `cmdline.txt` and `/etc/inittab`.
@@ -229,7 +230,8 @@ If the Pi does not come back on your WiFi, you have two options:
 The following have not been tested on a real Zero 2 W yet:
 
 - Alpine's default `config.txt` including `usercfg.txt`. `setup.sh` appends the include if it is missing.
-- `uv` being in the Alpine repos. `setup.sh` falls back to the astral.sh installer.
+- `uv` being in the Alpine repos. On armv7 it is not, so `setup.sh` falls back to the astral.sh
+  installer and puts `uv` in `/usr/local/bin`, so it works for both root and `switchtester`.
 - RPi.GPIO 0.7.1 building and detecting the board under musl. The fallback is
   `apk add py3-rpigpio` with a venv created by `uv venv --system-site-packages`.
 - The FAT mount point. The scripts check `/media/mmcblk0p1`, `/boot` and `/boot/firmware`.
